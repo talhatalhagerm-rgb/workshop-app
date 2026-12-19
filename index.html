@@ -55,13 +55,35 @@ input[type=checkbox]{width:auto}.svcrow{display:flex;gap:8px;align-items:center;
 .empty{color:var(--mute);text-align:center;padding:18px}
 .ur .num,.num{direction:ltr;unicode-bidi:embed;display:inline-block}
 @media (max-width:520px){main{padding:10px}}
+#menuBtn,#navBg,.navtools{display:none}
+html[dir=rtl] #menuBtn{order:99}html[dir=ltr] #menuBtn{order:-1}
+@media(max-width:760px){
+ body{font-size:16px}body.ur{font-size:18px}
+ #menuBtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;font-size:24px;line-height:1;flex:none}
+ header #langBtn,header #outBtn{display:none}
+ nav{position:fixed;top:0;bottom:0;left:0;width:min(80vw,300px);flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:12px 10px 20px;z-index:30;transform:translateX(-105%);transition:transform .22s ease;border-bottom:0;border-right:1px solid var(--line);box-shadow:none}
+ body.navopen nav{transform:none;box-shadow:6px 0 24px rgba(0,0,0,.25)}
+ nav button{flex:none;width:100%;text-align:start;font-size:18px;padding:14px 16px;border:0;border-radius:10px;margin-bottom:4px}
+ nav button.on{background:var(--acc2);color:var(--acc)}
+ .navtools{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+ .navtools button{font-size:16px!important;text-align:center!important}
+ #navBg{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:25;opacity:0;pointer-events:none;transition:opacity .22s}
+ body.navopen #navBg{opacity:1;pointer-events:auto}
+ body.navopen{overflow:hidden}
+ button.b{padding:11px 16px;min-height:44px}button.b.sm,a.b.sm{padding:8px 12px;min-height:38px;font-size:14px}
+ input,select,textarea{min-height:44px;font-size:16px}
+ .stat b{font-size:22px}.tag{font-size:13px}
+ header{padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){nav,#navBg{transition:none!important}}
+
 body.staff .b.d:not(.i-del),body.staff #ed,body.staff #ec,body.staff #ew,body.staff #dc,body.staff #dj,body.staff #dw,body.staff #jnc,body.staff [data-se],body.staff [data-sd],body.staff [data-svce],body.staff [data-svcd],body.staff [data-expe],body.staff [data-expd],body.staff [data-pe],body.staff [data-pd],body.staff [data-wd],body.staff [data-wxe],body.staff [data-spe],body.staff [data-spd],body.staff [data-sped],body.staff [data-act="newCust"],body.staff [data-act="newSupplier"],body.staff [data-act="newWorker"]{display:none!important}
 @media(max-width:480px){header h1{font-size:12px!important;white-space:normal!important;line-height:1.15;min-width:0}header #logo{height:26px!important}}
 </style>
 </head>
 <body>
-<header><img id="logo" alt="" style="height:30px;width:auto;flex:none"><h1 id="ttl">Al-Madina Electroplating</h1><span class="tag" id="sync"></span><button class="b s sm" id="langBtn"></button><button class="b s sm" data-act="signOut" id="outBtn"></button></header>
-<nav id="nav"></nav>
+<header><button class="b s" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="nav">☰</button><img id="logo" alt="" style="height:30px;width:auto;flex:none"><h1 id="ttl">Al-Madina Electroplating</h1><span class="tag" id="sync"></span><button class="b s sm" id="langBtn"></button><button class="b s sm" data-act="signOut" id="outBtn"></button></header>
+<div id="navBg"></div><nav id="nav"></nav>
 <main id="app"><div class="empty">Loading…</div></main>
 <script>
 "use strict";
@@ -299,13 +321,18 @@ function closeModal(m){m=m||modalStack[modalStack.length-1];if(!m)return;if(m._f
 function ask(msg,yes){modal(`<p>${esc(msg)}</p><div class="row"><button class="b d" id="y">${t("del")}</button><button class="b s" data-close>${t("cancel")}</button></div>`,m=>{m.querySelector("#y").onclick=()=>{closeModal(m);yes()}})}
 function delRec(col,id,after){guard(()=>ask(t("confirmDel"),()=>rm(col,id).then(()=>{toast(t("saved"));after&&after()})))}
 /* ---------- layout ---------- */
+function setNav(o){document.body.classList.toggle("navopen",o);const b=$("#menuBtn");if(b)b.setAttribute("aria-expanded",o?"true":"false")}
+function closeNav(){setNav(false)}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#menuBtn")){setNav(!document.body.classList.contains("navopen"))}else if(e.target.id==="navBg")closeNav()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeNav()});
 const TABS=["home","jobs","customers","calc","suppliers","stock","expenses","labour","salary","accounts","reports","settings"];
 function render(){
-  document.documentElement.lang=lang==="ur"?"ur":"en";document.documentElement.dir=lang==="ur"?"rtl":"ltr";document.body.className=(lang==="ur"?"ur":"")+(isAdmin()?"":" staff");
+  document.documentElement.lang=lang==="ur"?"ur":"en";document.documentElement.dir=lang==="ur"?"rtl":"ltr";document.body.classList.toggle("ur",lang==="ur");document.body.classList.toggle("staff",!isAdmin());
   $("#logo").src=LOGO;$("#ttl").textContent=S.shopName||"Al-Madina Electroplating";
   $("#langBtn").textContent=lang==="ur"?"English":"اردو";{const ob=$("#outBtn");if(ob){ob.textContent="⎋";ob.title=t("signOut");ob.setAttribute("aria-label",t("signOut"))}}
   const tabsOk=TABS.filter(k=>isAdmin()||!["settings","salary","accounts","reports","expenses"].includes(k));if(!tabsOk.includes(tab))tab="home";
-  $("#nav").innerHTML=tabsOk.map(k=>`<button data-tab="${k}" class="${tab===k?"on":""}">${t(k)}</button>`).join("");
+  $("#nav").innerHTML=tabsOk.map(k=>`<button data-tab="${k}" class="${tab===k?"on":""}">${t(k)}</button>`).join("")+`<div class="navtools"><button class="b s" id="langBtn2">${lang==="ur"?"English":"اردو"}</button><button class="b s" data-act="signOut">⎋ ${t("signOut")}</button></div>`;
+  {const l2=$("#langBtn2");if(l2)l2.onclick=()=>$("#langBtn").click()}
   updateSync();if(!db&&!hasLocal){$("#app").innerHTML=`<div class="card empty">${t("needDb")}</div>`;return}
   if(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.closest("#app")&&(document.activeElement.dataset.keep||document.activeElement.closest("#calcbox")))return;
   $("#app").innerHTML=({home,jobs,customers,calc,suppliers,stock,expenses,labour,salary,accounts,reports,settings})[tab]();
@@ -758,7 +785,7 @@ document.addEventListener("click",e=>{
   if(e.target.matches&&e.target.matches(".i-del")&&e.target.closest("#calcbox")){const rows=document.querySelectorAll("#calcbox .itemrow");if(rows.length>1){e.target.closest(".itemrow").remove();syncCalc()}return}
   const b=e.target.closest("[data-tab],[data-act],[data-att],[data-wtx],[data-se],[data-sd],[data-svce],[data-svcd],[data-expe],[data-expd]");if(!b||b.closest(".modal")&&!b.dataset.act&&!b.dataset.att)return;
   const d=b.dataset;
-  if(d.tab){tab=d.tab;ui.q="";render();return}
+  if(d.tab){tab=d.tab;ui.q="";closeNav();render();window.scrollTo(0,0);return}
   if(d.att){const id=d.d+"_"+d.att;const cur=D.attendance.find(x=>x.id===id);const next=!cur?"P":cur.status==="P"?"H":cur.status==="H"?"A":null;const go=()=>next?put("attendance",{id,workerId:d.att,date:d.d,status:next}):rm("attendance",id);cur?guard(go):go();return}
   if(d.wtx){wtxForm(d.id,d.wtx);return}
   if(d.se){guard(()=>stockForm(D.stock.find(x=>x.id===d.se)));return}

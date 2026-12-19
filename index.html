@@ -912,6 +912,9 @@ async function doSignOut(force){
   try{await KV.set("mirror",null);await KV.set("queue",[]);await KV.set("lbackups",[])}catch(e){}
   lsSet("me",null);lsSet("role",null);lsSet("mirrorUid",null);try{await fbAuth.signOut()}catch(e){}
   location.reload()}
+/* the first item box cannot be deleted (only added boxes can) */
+function fixDel(){document.querySelectorAll(".itemrow").forEach(r=>{const b=r.querySelector(".i-del");if(!b)return;const first=r.parentElement&&r.parentElement.querySelector(":scope > .itemrow")===r;b.style.display=first?"none":""})}
+new MutationObserver(()=>requestAnimationFrame(fixDel)).observe(document.body,{childList:true,subtree:true});
 /* ---------- boot ---------- */
 render();
 (async()=>{

@@ -176,7 +176,8 @@ const FSB={h:null,last:0,need:false,t:null,pruned:"",err:"",
   async perm(ask){if(!this.h)return false;try{let p=await this.h.queryPermission({mode:"readwrite"});if(p==="prompt"&&ask)p=await this.h.requestPermission({mode:"readwrite"});return p==="granted"}catch(e){return false}},
   soon(){if(!this.h)return;clearTimeout(this.t);this.t=setTimeout(()=>this.write(),4000)},
   async write(force){
-    if(!this.h||(!firstSyncDone&&!force))return;
+    if(!this.h)return;
+    if(!force&&!cols.some(c=>D[c].length))return;
     if(!(await this.perm(false))){this.need=true;render();return}
     try{
       const json=JSON.stringify({version:1,exported:new Date().toISOString(),settings:{...S,pin:undefined},...D},null,1);
@@ -290,7 +291,7 @@ function syncCard(){
   <p class="mute" style="font-size:13px">${t("syncNote")}</p>
   ${Date.now()-(lsGet("lastDl")||0)>7*864e5?`<p class="bad" style="font-size:13px">${t("weeklyDl")}</p>`:""}
   <div class="row"><button class="b s" data-act="syncNow">${t("syncNow")}</button></div>
-  <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>${t("fsTitle")}</b>${window.showDirectoryPicker?`<p class="mute" style="font-size:13px">${t("fsNote")}</p>${FSB.h?`<p style="font-size:13px">${t("fsFolder")}: <b dir="ltr">${esc(FSB.h.name)}</b>${FSB.last?` · ${t("lastSync")}: ${new Date(FSB.last).toLocaleTimeString()}`:""}</p>`:""}${FSB.err?`<p class="bad" style="font-size:13px" dir="ltr">${esc(FSB.err)}</p>`:""}<div class="row">${FSB.h&&FSB.need?`<button class="b" data-act="fsAllow">${t("fsAllow")}</button>`:""}${FSB.h?`<button class="b" data-act="fsNow">${t("fsNow")}</button>`:""}<button class="b s" data-act="fsPick">${FSB.h?t("fsChange"):t("fsChoose")}</button></div><p class="mute" style="font-size:12px" dir="ltr">version 2026-12-20-c</p>`:`<p class="mute" style="font-size:13px">${t("fsNo")}</p>`}</div>
+  <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>${t("fsTitle")}</b>${window.showDirectoryPicker?`<p class="mute" style="font-size:13px">${t("fsNote")}</p>${FSB.h?`<p style="font-size:13px">${t("fsFolder")}: <b dir="ltr">${esc(FSB.h.name)}</b>${FSB.last?` · ${t("lastSync")}: ${new Date(FSB.last).toLocaleTimeString()}`:""}</p>`:""}${FSB.err?`<p class="bad" style="font-size:13px" dir="ltr">${esc(FSB.err)}</p>`:""}<div class="row">${FSB.h&&FSB.need?`<button class="b" data-act="fsAllow">${t("fsAllow")}</button>`:""}${FSB.h?`<button class="b" data-act="fsNow">${t("fsNow")}</button>`:""}<button class="b s" data-act="fsPick">${FSB.h?t("fsChange"):t("fsChoose")}</button></div><p class="mute" style="font-size:12px" dir="ltr">version 2026-12-20-d</p>`:`<p class="mute" style="font-size:13px">${t("fsNo")}</p>`}</div>
   <details style="margin-top:14px"><summary class="mute" style="cursor:pointer;font-size:13px">${t("backupList")}</summary>
   ${list.map(b=>`<div class="item"><div>${esc(new Date(b.ts).toLocaleString())} <span class="tag">${t(b.kind==="manual"?"manual":b.kind==="before-restore"?"beforeRestore":"auto")}</span> ${b.local?`<span class="tag">${t("thisDevice")}</span>`:""} ${b.online?`<span class="tag ok">${t("onlineCopy")}</span>`:""}<br><span class="mute" style="font-size:13px">${t("jobs")}: ${(b.counts||{}).jobs||0} · ${t("customers")}: ${(b.counts||{}).customers||0}</span></div><div><button class="b s sm" data-act="dlBk" data-id="${esc(b.id)}">${t("dlBackup")}</button> <button class="b sm" data-act="restoreBk" data-id="${esc(b.id)}">${t("restore")}</button></div></div>`).join("")||`<div class="empty">${t("none")}</div>`}</details></div>`}
 /* ---------- computations ---------- */

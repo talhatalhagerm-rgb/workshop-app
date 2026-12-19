@@ -162,7 +162,9 @@ const fbAuth=firebase.auth(),fs=firebase.firestore();
 try{fs.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
 const fsDb=()=>Promise.resolve(fs);
 let me=null,USERS=[];
-const DLSHIM={save({filename,data}){const json=/\.json$/.test(filename);const url=URL.createObjectURL(new Blob([data],{type:json?"application/json":"text/html;charset=utf-8"}));
+const isNative=()=>{try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}};
+const DLSHIM={save({filename,data}){
+  if(isNative()){const P=window.Capacitor.Plugins;return P.Filesystem.writeFile({path:filename,data:String(data),directory:"CACHE",encoding:"utf8"}).then(r=>P.Share.share({title:filename,url:r.uri,dialogTitle:filename}))}const json=/\.json$/.test(filename);const url=URL.createObjectURL(new Blob([data],{type:json?"application/json":"text/html;charset=utf-8"}));
   if(!json&&/^print-/.test(filename)){const w=window.open(url,"_blank");if(w){setTimeout(()=>URL.revokeObjectURL(url),120000);return Promise.resolve()}}
   const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);return Promise.resolve()}};
 
@@ -927,7 +929,7 @@ render();
   setInterval(()=>maybeAutoBackup(),300000);
   addEventListener("online",()=>{flush();updateSync()});addEventListener("offline",updateSync);
 })();
-if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator&&!isNative())addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>

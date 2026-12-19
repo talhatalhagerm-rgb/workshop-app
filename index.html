@@ -100,6 +100,8 @@ addItem:["+ Add item","+ آئٹم شامل کریں"],discount:["Discount","ڈس
 cash:["Cash","نقد"],bank:["Bank / Easypaisa / JazzCash","بینک / ایزی پیسہ / جاز کیش"],
 bill:["Bill","بل"],billNo:["Bill No","بل نمبر"],gsearch:["Search customer, mould, phone or bill no.","گاہک، مولڈ، فون یا بل نمبر تلاش کریں"],
 topDue:["Highest unpaid balances","سب سے زیادہ باقی رقم والے گاہک"],oldestUnpaid:["Oldest unpaid bill","سب سے پرانا بقایا بل"],ageDays:["days","دن"],
+dailyLab:["Daily labour cost this week","اس ہفتے کا روزانہ مزدوری خرچ"],dlWages:["Daily wages","دیہاڑی"],dlPieceOt:["Piece work + overtime","پیس ورک + اوور ٹائم"],dlCash:["Cash given (advance + payment)","نقد دیا (ایڈوانس + ادائیگی)"],dlSalaried:["Salaried workers (weekly)","تنخواہ دار (ہفتہ وار)"],dlTotal:["Total","کل"],carryOpen:["Earlier advance deducted","پچھلا ایڈوانس منہا"],advForward:["Advance carried to next week","ایڈوانس آگے چلے گا"],advFwdTot:["Advance carried forward","آگے جانے والا ایڈوانس"],dlEarn:["Earned","کمائی"],
+overHint:["If the amount is more than what is due, the extra counts as an advance and is deducted from the next week's earnings.","اگر رقم واجب الادا سے زیادہ ہو تو زائد رقم ایڈوانس شمار ہو گی اور اگلے ہفتے کی کمائی سے کٹے گی۔"],
 profitBefore:["Profit before labour","مزدوری سے پہلے منافع"],profitAfter:["Profit after labour","مزدوری کے بعد منافع"],profitTitle:["Profit estimate (for the selected period)","منافع کا اندازہ (منتخب مدت کا)"],profit:["Profit","منافع"],labourEarned:["Labour earned","مزدوری بنی"],
 profitNote:["Profit before labour = billed amount minus stock bought, delivery paid and expenses. Then labour earned is taken off for profit after labour. Stock bought is counted when bought, not when used, so this is an estimate.","مزدوری سے پہلے منافع = بل کی رقم منفی خریدا ہوا سٹاک، ادا کیا ہوا ڈیلیوری خرچ اور اخراجات۔ پھر بنی ہوئی مزدوری نکال کر مزدوری کے بعد منافع۔ سٹاک خریداری کے وقت گنا جاتا ہے، استعمال کے وقت نہیں، اس لیے یہ اندازہ ہے۔"],
 svcRevenue:["Billed amount by service (before discount)","سروس کے لحاظ سے بل کی رقم (ڈسکاؤنٹ سے پہلے)"],share:["Share","حصہ"],
@@ -630,6 +632,21 @@ function periodCalc(w,from,to,mode){
     if(mode==="month")base=per==="month"?num(w.wage):num(w.wage)*days/7;else base=per==="week"?num(w.wage):num(w.wage)*days/30}
   const piece=sum("piece"),ot=sum("ot"),adv=sum("advance"),paid=sum("payment");const earned=base+piece+ot;
   return {pres,base,piece,ot,adv,paid,earned,payable:earned-adv-paid}}
+function advCarry(w,from){
+  let first="";D.wtx.forEach(x=>{if(x.workerId===w.id&&x.date&&(!first||x.date<first))first=x.date});D.attendance.forEach(a=>{if(a.workerId===w.id&&a.date&&(!first||a.date<first))first=a.date});
+  if(!first||first>=from)return 0;
+  let A=0;for(let ws=weekStart(first);ws<from;ws=addDays(ws,7)){const c=periodCalc(w,ws,addDays(ws,6),"week");const net=c.earned-c.adv-c.paid-A;A=net<0?-net:0}
+  return A}
+function weekCalc(w,from){const c=periodCalc(w,from,addDays(from,6),"week");const open=advCarry(w,from);const p=c.payable-open;return {...c,open,payable:Math.max(0,p),advAfter:p<0?-p:0}}
+function dailyLabCard(from){
+  const days=[0,1,2,3,4,5,6].map(i=>addDays(from,i));let tw=0,tp=0,tc=0;
+  const rows=days.map((d,i)=>{let wg=0;D.workers.forEach(w=>{if(wtype(w)==="daily"&&pd(d).getDay()!==5){const a=D.attendance.find(x=>x.workerId===w.id&&x.date===d);if(a)wg+=(a.status==="P"?1:a.status==="H"?.5:0)*num(w.wage)}});
+    const po=D.wtx.filter(x=>x.date===d&&(x.kind==="piece"||x.kind==="ot")).reduce((a,x)=>a+num(x.amount),0);const cash=D.wtx.filter(x=>x.date===d&&(x.kind==="advance"||x.kind==="payment")).reduce((a,x)=>a+num(x.amount),0);tw+=wg;tp+=po;tc+=cash;
+    return `<tr><td><span class="num">${d.slice(5)}</span> <span class="mute">${i===6?(lang==="ur"?"جمعہ":"Fri"):dayName(i)}</span></td><td>${wg?fmt(wg):"–"}</td><td>${po?fmt(po):"–"}</td><td><b>${wg+po?fmt(wg+po):"–"}</b></td><td>${cash?fmt(cash):"–"}</td></tr>`}).join("");
+  const sal=D.workers.filter(w=>wtype(w)==="salary").reduce((a,w)=>a+periodCalc(w,from,addDays(from,6),"week").base,0);
+  return `<div class="card" style="margin-top:12px"><h3>${t("dailyLab")}</h3><div class="tw"><table><tr><th>${t("date")}</th><th>${t("dlWages")}</th><th>${t("dlPieceOt")}</th><th>${t("dlEarn")}</th><th>${t("dlCash")}</th></tr>${rows}
+  ${sal?`<tr><td colspan="3">${t("dlSalaried")}</td><td><b>${fmt(sal)}</b></td><td></td></tr>`:""}
+  <tr style="border-top:2px solid var(--line)"><td><b>${t("dlTotal")}</b></td><td><b>${fmt(tw)}</b></td><td><b>${fmt(tp)}</b></td><td><b>${fmt(tw+tp+sal)}</b></td><td><b>${fmt(tc)}</b></td></tr></table></div></div>`}
 function dayName(i){return (lang==="ur"?["ہفتہ","اتوار","پیر","منگل","بدھ","جمعرات"]:["Sat","Sun","Mon","Tue","Wed","Thu"])[i]}
 function weekBar(key,pre){const s=ui[key];return `<div class="row" style="margin-bottom:10px;align-items:flex-end"><button class="b s sm fit" data-act="${pre}Prev">‹</button><div><label>${t("week")}</label><input type="date" id="${pre}w" value="${s}"></div><button class="b s sm fit" data-act="${pre}Next">›</button><button class="b s sm fit" data-act="${pre}Today">${t("today")}</button></div><p class="mute" style="margin:0 0 10px"><span class="num">${s} → ${addDays(s,6)}</span> · ${t("payDay")}: <span class="num">${addDays(s,5)}</span> · ${t("fridayOff")}</p>`}
 function labour(){
@@ -641,13 +658,13 @@ function labour(){
   <p class="mute" style="font-size:13px">${t("attHint")}</p></div>
   <div class="card"><h3>${t("workers")}</h3>${D.workers.length?D.workers.map(w=>{const c=periodCalc(w,ws,addDays(ws,6),"week");const ty=wtype(w);return `<div class="item"><div><b>${esc(w.name)}</b> <span class="tag">${t("w_"+ty)}: ${fmt(w.wage)}${ty==="salary"?" / "+t(w.type==="monthly"||w.wper==="month"?"perMonth":"perWeek"):""}</span>${ty==="daily"?`<div class="mute" style="font-size:13px">${t("presentDays")}: <span class="num">${c.pres}</span></div>`:""}</div><div><button class="b s sm" data-act="viewWorker" data-id="${w.id}">${t("view")}</button></div></div>`}).join(""):`<div class="empty">${t("none")}</div>`}</div>`}
 function salary(){
-  const from=ui.salWeek,to=addDays(from,6);const cs=D.workers.map(w=>({w,c:periodCalc(w,from,to,"week")}));const sum=k=>cs.reduce((a,x)=>a+x.c[k],0);
+  const from=ui.salWeek,to=addDays(from,6);const cs=D.workers.map(w=>({w,c:weekCalc(w,from)}));const sum=k=>cs.reduce((a,x)=>a+x.c[k],0);
   return `<p class="mute" style="margin-top:0">${t("salaryNote")}</p>${weekBar("salWeek","sal")}
-  <div class="grid"><div class="stat"><span>${t("totEarned")}</span><b>${money(sum("earned"))}</b></div><div class="stat"><span>${t("totAdv")}</span><b>${money(sum("adv"))}</b></div><div class="stat"><span>${t("totPaid")}</span><b>${money(sum("paid"))}</b></div><div class="stat"><span>${t("totPayable")}</span><b class="${sum("payable")>0?"bad":"ok"}">${money(sum("payable"))}</b></div></div>
+  <div class="grid"><div class="stat"><span>${t("totEarned")}</span><b>${money(sum("earned"))}</b></div><div class="stat"><span>${t("totAdv")}</span><b>${money(sum("adv"))}</b></div><div class="stat"><span>${t("totPaid")}</span><b>${money(sum("paid"))}</b></div><div class="stat"><span>${t("totPayable")}</span><b class="${sum("payable")>0?"bad":"ok"}">${money(sum("payable"))}</b></div>${sum("advAfter")>0?`<div class="stat"><span>${t("advFwdTot")}</span><b class="bad">${money(sum("advAfter"))}</b></div>`:""}</div>
   <div class="card" style="margin-top:12px"><h3>${t("salary")}</h3>${cs.length?cs.map(({w,c})=>{const ty=wtype(w);return `<div class="item" style="align-items:flex-start"><div style="flex:1 1 200px"><b>${esc(w.name)}</b> <span class="tag">${t("w_"+ty)}: ${fmt(w.wage)}</span>
-  <div class="mute" style="font-size:13px">${ty==="daily"?`${t("presentDays")}: <span class="num">${c.pres}</span> · `:""}${ty!=="piece"?`${t("baseEarned")}: ${fmt(c.base)} · `:""}${ty==="piece"?`${t("pieceEarned")}: ${fmt(c.piece)} · `:""}${ty!=="piece"&&c.ot?`${t("overtime")}: ${fmt(c.ot)} · `:""}${t("earned")}: ${fmt(c.earned)} · ${t("giveAdv")}: ${fmt(c.adv)} · ${t("paid")}: ${fmt(c.paid)}</div>
-  <div><b class="${c.payable>0?"":"ok"}">${t("payable")}: ${money(c.payable)}</b></div></div>
-  <div class="row fit" style="justify-content:flex-end"><button class="b s sm fit" data-wtx="advance" data-id="${w.id}">${t("giveAdv")}</button>${ty==="piece"?`<button class="b s sm fit" data-wtx="piece" data-id="${w.id}">${t("giveWork")}</button>`:`<button class="b s sm fit" data-wtx="ot" data-id="${w.id}">${t("overtime")}</button>`}<button class="b sm fit" data-wtx="payment" data-id="${w.id}">${t("paySal")}</button><button class="b s sm fit" data-act="viewWorker" data-id="${w.id}">${t("view")}</button></div></div>`}).join(""):`<div class="empty">${t("none")}</div>`}</div>`}
+  <div class="mute" style="font-size:13px">${ty==="daily"?`${t("presentDays")}: <span class="num">${c.pres}</span> · `:""}${ty!=="piece"?`${t("baseEarned")}: ${fmt(c.base)} · `:""}${ty==="piece"?`${t("pieceEarned")}: ${fmt(c.piece)} · `:""}${ty!=="piece"&&c.ot?`${t("overtime")}: ${fmt(c.ot)} · `:""}${t("earned")}: ${fmt(c.earned)} · ${t("giveAdv")}: ${fmt(c.adv)} · ${t("paid")}: ${fmt(c.paid)}${c.open?` · ${t("carryOpen")}: ${fmt(c.open)}`:""}</div>
+  <div>${c.advAfter>0?`<b class="bad">${t("advForward")}: ${money(c.advAfter)}</b>`:`<b class="${c.payable>0?"":"ok"}">${t("payable")}: ${money(c.payable)}</b>`}</div></div>
+  <div class="row fit" style="justify-content:flex-end"><button class="b s sm fit" data-wtx="advance" data-id="${w.id}">${t("giveAdv")}</button>${ty==="piece"?`<button class="b s sm fit" data-wtx="piece" data-id="${w.id}">${t("giveWork")}</button>`:`<button class="b s sm fit" data-wtx="ot" data-id="${w.id}">${t("overtime")}</button>`}<button class="b sm fit" data-wtx="payment" data-id="${w.id}">${t("paySal")}</button><button class="b s sm fit" data-act="viewWorker" data-id="${w.id}">${t("view")}</button></div></div>`}).join(""):`<div class="empty">${t("none")}</div>`}</div>${dailyLabCard(from)}`}
 function workerForm(w){
   if(!w&&!isAdmin()){toast(t("adminOnly"));return}
   const isNew=!w;w=w||{type:"daily"};const ty0=wtype(w);
@@ -665,10 +682,10 @@ const txLabel=k=>t({advance:"advanceGiven",piece:"pieceWork",payment:"salaryPaid
 function wtxForm(wid,kind,rec){
   const w=D.workers.find(x=>x.id===wid);const isNew=!rec;rec=rec||{date:todayStr()};
   const piece=kind==="piece",ot=kind==="ot";let pre=rec.amount||"";
-  if(isNew&&kind==="payment"){pre=Math.max(0,Math.round(periodCalc(w,ui.salWeek,addDays(ui.salWeek,6),"week").payable))||""}
+  if(isNew&&kind==="payment"){pre=Math.max(0,Math.round(weekCalc(w,ui.salWeek).payable))||""}
   modal(`<h3>${esc(w.name)} — ${txLabel(kind)}</h3>
   ${(piece||ot)?`<div class="row"><div><label>${piece?t("pieces"):t("hours")}</label><input id="xq" type="number" step="any" inputmode="decimal" value="${esc(rec.qty||"")}"></div><div><label>${piece?t("ratePiece"):t("otRate")}</label><input id="xr" type="number" step="any" inputmode="decimal" value="${esc(rec.rate||(piece?w.wage:w.otRate)||"")}"></div></div><p><b>${t("amount")}: <span id="xs">0</span></b></p>`
-  :`<label>${t("amount")}</label><input id="xa" type="number" inputmode="decimal" value="${esc(pre)}">`}
+  :`<label>${t("amount")}</label><input id="xa" type="number" inputmode="decimal" value="${esc(pre)}">${(kind==="advance"||kind==="payment")?`<p class="mute" style="font-size:12.5px;margin:4px 0 0">${t("overHint")}</p>`:""}`}
   <label>${t("date")}</label><input id="xd" type="date" value="${esc(rec.date)}"><label>${t("note")}</label><input id="xn" value="${esc(rec.note||"")}">
   <div class="row" style="margin-top:12px"><button class="b" id="ok">${t("save")}</button><button class="b s" data-close>${t("cancel")}</button></div>`,m=>{
     const q=x=>m.querySelector(x);const amt=()=>(piece||ot)?num(q("#xq").value)*num(q("#xr").value):num(q("#xa").value);
@@ -771,7 +788,7 @@ function reports(){
   const days={};const add=(d,k,v)=>{(days[d]=days[d]||{billed:0,inc:0,out:0})[k]+=v};
   D.jobs.filter(j=>inM(j.received)).forEach(j=>add(j.received,"billed",jobNet(j)));D.payments.filter(p=>inM(p.date)).forEach(p=>add(p.date,"inc",num(p.amount)));out.forEach(o=>add(o.d,"out",o.a));
   const ds=Object.keys(days).sort().reverse();const net=inc-sup-dlv-exp;
-  const wcs=D.workers.map(w=>({w,c:periodCalc(w,R.from,R.to,ui.repMode)}));const wsum=k=>wcs.reduce((a,x)=>a+x.c[k],0);const salCash=wsum("adv")+wsum("paid");
+  const wcs=D.workers.map(w=>({w,c:ui.repMode==="month"?periodCalc(w,R.from,R.to,"month"):weekCalc(w,R.from)}));const wsum=k=>wcs.reduce((a,x)=>a+x.c[k],0);const salCash=wsum("adv")+wsum("paid");
   const labE=wsum("earned"),profit=billed-purch-dlv-exp-labE;const sr=svcRevenue(inM);const db=debtors();
   const profitCard=`<div class="card" style="margin-top:12px"><h3>${t("profitTitle")}</h3>
   <div class="grid"><div class="stat"><span>${t("billed")}</span><b>${money(billed)}</b></div><div class="stat"><span>${t("purchases")}</span><b>- ${money(purch)}</b></div><div class="stat"><span>${t("deliveryPaid")}</span><b>- ${money(dlv)}</b></div><div class="stat"><span>${t("expenses")}</span><b>- ${money(exp)}</b></div><div class="stat"><span>${t("profitBefore")}</span><b class="${profit+labE>=0?"ok":"bad"}">${money(profit+labE)}</b></div><div class="stat"><span>${t("labourEarned")}</span><b>- ${money(labE)}</b></div><div class="stat"><span>${t("profitAfter")}</span><b class="${profit>=0?"ok":"bad"}">${money(profit)}</b></div></div>

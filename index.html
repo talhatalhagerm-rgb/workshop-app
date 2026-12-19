@@ -510,7 +510,7 @@ async function billPdf(j){
     doc.setProperties({title:billName(j)});
     return doc.output("arraybuffer")
   }finally{w.remove()}}
-function billName(j){const c=D.customers.find(x=>x.id===j.customerId)||{};const n=(c.name||"customer").replace(/[^\w\u0600-\u06FF .-]/g,"").replace(/\s+/g," ").trim()||"customer";const d=(j.received||todayStr()).slice(0,10);return n}
+function billName(j){const c=D.customers.find(x=>x.id===j.customerId)||{};const n=(c.name||"customer").replace(/[^\w\u0600-\u06FF .-]/g,"").replace(/\s+/g," ").trim()||"customer";const d=(j.received||todayStr()).slice(0,10);return n+" "+d}
 function billFile(j,auto){return `<!DOCTYPE html><html lang="${lang}" dir="${lang==="ur"?"rtl":"ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(billName(j))}</title><style>body{font-family:"Noto Naskh Arabic",Arial,sans-serif;max-width:760px;margin:16px auto;padding:0 12px;color:#111;background:#fff}table{width:100%;border-collapse:collapse}th,td{text-align:start}@page{size:A4;margin:10mm}@media print{button{display:none}body{margin:0;max-width:none}}</style></head><body><button onclick="print()">Print</button>${billHtml(j).replace(/class="row"[^>]*/,'class="row"')}</body></html>`.replace("</body>",auto?"<script>onload=function(){setTimeout(function(){print()},400)}<\/script></body>":"</body>")}
 function billText(j){
   const c=cust(j.customerId)||{};const net=jobNet(j),paid=jobPaid(j),prev=custBalExcl(j);

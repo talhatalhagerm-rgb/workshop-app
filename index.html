@@ -752,7 +752,7 @@ async function exportAll(){
   const data={version:1,exported:new Date().toISOString(),settings:{...S,pin:undefined},...D};
   try{await dl.save({filename:"workshop-backup-"+todayStr()+".json",data:JSON.stringify(data,null,1)})}catch(e){}}
 async function importAll(file){
-  try{const d=JSON.parse(await file.text());let n=0;for(const c of cols){for(const r of (d[c]||[])){await put(c,r);n++}}toast(t("saved")+" ("+n+")")}catch(e){toast("Error")}}
+  try{const d=JSON.parse(await file.text());let n=0;for(const c of cols){for(const r of (d[c]||[])){await put(c,r);n++}}if(d.settings&&typeof d.settings==="object"){const st={...d.settings};delete st.pin;delete st.seeded;putSettings(st)}toast(t("saved")+" ("+n+")")}catch(e){toast("Error")}}
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
   if(e.target.matches&&e.target.matches(".i-del")&&e.target.closest("#calcbox")){const rows=document.querySelectorAll("#calcbox .itemrow");if(rows.length>1){e.target.closest(".itemrow").remove();syncCalc()}return}

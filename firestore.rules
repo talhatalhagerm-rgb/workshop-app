@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function hasProfile() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)); }
+    function role() { return hasProfile() ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role : 'none'; }
+    function isAdmin() { return role() == 'admin'; }
+    function isStaff() { return role() == 'admin' || role() == 'staff'; }
+
+    // the very first account that signs up becomes the owner/admin
+    match /meta/owner {
+      allow create: if signedIn()
+        && !exists(/databases/$(database)/documents/meta/owner)
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid && (
+        request.resource.data.role == 'pending' ||
+        (request.resource.data.role == 'admin'
+          && !exists(/databases/$(database)/documents/meta/owner)
+          && getAfter(/databases/$(database)/documents/meta/owner).data.uid == request.auth.uid));
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']);
+      allow delete: if isAdmin();
+    }
+
+    // everyday records: Admin and Staff can read, add and change; only Admin can delete
+    match /{col}/{id} {
+      allow read: if isStaff() && col in ['customers','suppliers','workers','services','settings','expenses','jobs','payments','attendance','wtx','stock','spay'];
+      allow create, update: if (isStaff() && col in ['jobs','payments','attendance','wtx','stock','spay'])
+        || (isAdmin() && col in ['customers','suppliers','workers','services','settings','expenses']);
+      allow delete: if isAdmin() && col in ['customers','suppliers','workers','services','settings','expenses','jobs','payments','attendance','wtx','stock','spay'];
+    }
+
+    match /backups/{b}/{path=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

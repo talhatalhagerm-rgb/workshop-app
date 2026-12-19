@@ -13,8 +13,8 @@
 <script src="vendor/firebase-app-compat.js"></script><script src="vendor/firebase-auth-compat.js"></script><script src="vendor/firebase-firestore-compat.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2230;--mute:#6b7384;--line:#e1e4ea;--acc:#1f5f8b;--acc2:#e8f1f8;--ok:#1a7f4b;--bad:#b3261e;--warn:#b26a00}
-@media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1b212b;--ink:#e8ebf1;--mute:#98a1b3;--line:#2b3340;--acc:#5aa9dc;--acc2:#1d2a38;--ok:#4cc38a;--bad:#ff7b72;--warn:#e3a54a}}
+:root{--bg:#f6f5f3;--card:#fff;--ink:#1d1a24;--mute:#7a7585;--line:#ebe8ee;--acc:#3b2563;--acc2:#f0ecf6;--onacc:#fff;--ok:#1a7f4b;--bad:#b3261e;--warn:#b26a00}
+@media (prefers-color-scheme:dark){:root{--bg:#14111a;--card:#1d1926;--ink:#ece9f2;--mute:#9a94a8;--line:#2e2938;--acc:#b9a1e8;--acc2:#2a2338;--onacc:#1a1226;--ok:#4cc38a;--bad:#ff7b72;--warn:#e3a54a}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Noto Naskh Arabic",system-ui,sans-serif}
@@ -22,17 +22,21 @@ body.ur{font-family:"Noto Naskh Arabic",Inter,system-ui,sans-serif;font-size:17p
 header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;align-items:center;gap:10px}
 header h1{font-size:16px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 nav{display:flex;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:49px;z-index:4;scrollbar-width:none}
-nav button{flex:1 0 auto;border:0;background:none;color:var(--mute);padding:11px 14px;font:inherit;font-weight:600;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button{flex:1 0 auto;border:0;background:none;color:var(--mute);padding:12px 14px;font:inherit;font-weight:600;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
 nav button.on{color:var(--acc);border-color:var(--acc)}
 main{max-width:980px;margin:0 auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:20px}.stat span{color:var(--mute);font-size:13px}
-h2{font-size:17px;margin:4px 0 10px}h3{font-size:15px;margin:0 0 8px}
-button.b,a.b{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:9px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:22px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}.stat span{display:block;color:var(--mute);font-size:12.5px}
+h2{font-size:17px;margin:4px 0 10px}h3{font-size:14px;font-weight:650;margin:0 0 10px;color:var(--ink)}
+.seg{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:14px;width:fit-content;max-width:100%}
+.seg button{border:0;background:none;color:var(--mute);padding:8px 16px;border-radius:9px;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--onacc)}
+.card table tr:last-child td{border-bottom:0}td,th{font-variant-numeric:tabular-nums}
+button.b,a.b{display:inline-block;background:var(--acc);color:var(--onacc);border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
 button.b.s{background:var(--acc2);color:var(--acc)}button.b.d{background:var(--bad)}button.b.sm,a.b.sm{padding:5px 10px;font-size:13px}
-button.b.g{background:#25a244}
+button.b.g,a.b.g{background:#25a244}button.b.d,button.b.g,a.b.g{color:#fff}
 input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
 label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1 1 120px}.row>.fit{flex:0 0 auto}
@@ -89,7 +93,7 @@ body.staff .b.d:not(.i-del),body.staff #ed,body.staff #ec,body.staff #ew,body.st
 "use strict";
 /* ---------- translations ---------- */
 const T={
-home:["Home","ہوم"],jobs:["Jobs","جابز"],customers:["Customers","کسٹمرز"],labour:["Labour","مزدور"],stock:["Stock","سٹاک"],reports:["Reports","رپورٹس"],settings:["Settings","سیٹنگز"],
+home:["Home","ہوم"],jobs:["Jobs","جابز"],customers:["Customers","کسٹمرز"],labour:["Labour & salary","مزدور اور تنخواہ"],stock:["Stock","سٹاک"],reports:["Reports","رپورٹس"],settings:["Settings","سیٹنگز"],
 add:["Add","شامل کریں"],save:["Save","محفوظ کریں"],cancel:["Cancel","منسوخ"],edit:["Edit","ایڈٹ"],del:["Delete","حذف"],close:["Close","بند کریں"],search:["Search…","تلاش…"],
 name:["Name","نام"],phone:["Phone","فون"],address:["Address","پتہ"],note:["Note","نوٹ"],date:["Date","تاریخ"],amount:["Amount","رقم"],total:["Total","کل"],
 newCustomer:["New customer","نیا کسٹمر"],newJob:["New job","نیا جاب"],customer:["Customer","کسٹمر"],selectCustomer:["Select customer","کسٹمر چنیں"],
@@ -100,7 +104,7 @@ addItem:["+ Add item","+ آئٹم شامل کریں"],discount:["Discount","ڈس
 cash:["Cash","نقد"],bank:["Bank / Easypaisa / JazzCash","بینک / ایزی پیسہ / جاز کیش"],
 bill:["Bill","بل"],billNo:["Bill No","بل نمبر"],gsearch:["Search customer, mould, phone or bill no.","گاہک، مولڈ، فون یا بل نمبر تلاش کریں"],
 topDue:["Highest unpaid balances","سب سے زیادہ باقی رقم والے گاہک"],oldestUnpaid:["Oldest unpaid bill","سب سے پرانا بقایا بل"],ageDays:["days","دن"],
-dailyLab:["Daily labour cost this week","اس ہفتے کا روزانہ مزدوری خرچ"],dlWages:["Daily wages","دیہاڑی"],dlPieceOt:["Piece work + overtime","پیس ورک + اوور ٹائم"],dlCash:["Cash given (advance + payment)","نقد دیا (ایڈوانس + ادائیگی)"],dlSalaried:["Salaried workers (weekly)","تنخواہ دار (ہفتہ وار)"],dlTotal:["Total","کل"],carryOpen:["Earlier advance deducted","پچھلا ایڈوانس منہا"],advForward:["Advance carried to next week","ایڈوانس آگے چلے گا"],advFwdTot:["Advance carried forward","آگے جانے والا ایڈوانس"],dlEarn:["Earned","کمائی"],
+secWeek:["Weekly salary","ہفتہ وار تنخواہ"],secDaily:["Daily cost","روزانہ خرچ"],secOverview:["Overview","خلاصہ"],secDue:["Receivable & payable","لینا اور دینا"],secTx:["Transactions","لین دین"],cashFlow:["Cash flow","نقد بہاؤ"],moneyOutTot:["Cash out","کل نقد خرچ"],dailyLab:["Daily labour cost this week","اس ہفتے کا روزانہ مزدوری خرچ"],dlWages:["Daily wages","دیہاڑی"],dlPieceOt:["Piece work + overtime","پیس ورک + اوور ٹائم"],dlCash:["Cash given (advance + payment)","نقد دیا (ایڈوانس + ادائیگی)"],dlSalaried:["Salaried workers (weekly)","تنخواہ دار (ہفتہ وار)"],dlTotal:["Total","کل"],carryOpen:["Earlier advance deducted","پچھلا ایڈوانس منہا"],advForward:["Advance carried to next week","ایڈوانس آگے چلے گا"],advFwdTot:["Advance carried forward","آگے جانے والا ایڈوانس"],dlEarn:["Earned","کمائی"],
 overHint:["If the amount is more than what is due, the extra counts as an advance and is deducted from the next week's earnings.","اگر رقم واجب الادا سے زیادہ ہو تو زائد رقم ایڈوانس شمار ہو گی اور اگلے ہفتے کی کمائی سے کٹے گی۔"],
 profitBefore:["Profit before labour","مزدوری سے پہلے منافع"],profitAfter:["Profit after labour","مزدوری کے بعد منافع"],profitTitle:["Profit estimate (for the selected period)","منافع کا اندازہ (منتخب مدت کا)"],profit:["Profit","منافع"],labourEarned:["Labour earned","مزدوری بنی"],
 profitNote:["Profit before labour = billed amount minus stock bought, delivery paid and expenses. Then labour earned is taken off for profit after labour. Stock bought is counted when bought, not when used, so this is an estimate.","مزدوری سے پہلے منافع = بل کی رقم منفی خریدا ہوا سٹاک، ادا کیا ہوا ڈیلیوری خرچ اور اخراجات۔ پھر بنی ہوئی مزدوری نکال کر مزدوری کے بعد منافع۔ سٹاک خریداری کے وقت گنا جاتا ہے، استعمال کے وقت نہیں، اس لیے یہ اندازہ ہے۔"],
@@ -126,7 +130,7 @@ sqin:["sq in","مربع انچ"],pcs:["pcs","عدد"],all:["All","سب"],openJob
 phoneHint:["e.g. 0300 1234567","مثلاً 0300 1234567"],ownerOnly:["Edits and deletes need the owner password.","ایڈٹ اور ڈیلیٹ کے لیے مالک کا پاسورڈ ضروری ہے۔"],
 custom:["Custom","اپنی مرضی"],today:["Today","آج"],view:["View","دیکھیں"],jobCount:["jobs","جابز"],thanks:["Thank you for your trust and cooperation.","آپ کے اعتماد اور تعاون کا شکریہ"],
 mark:["Mark","نشان"],
-calc:["Calculator","کیلکولیٹر"],suppliers:["Suppliers","سپلائرز"],accounts:["Accounts","حسابات"],newSupplier:["New supplier","نیا سپلائر"],supplier:["Supplier","سپلائر"],
+calc:["Calculator","کیلکولیٹر"],suppliers:["Suppliers","سپلائرز"],accounts:["Accounts & reports","حسابات اور رپورٹس"],newSupplier:["New supplier","نیا سپلائر"],supplier:["Supplier","سپلائر"],
 noSupplier:["No supplier (cash purchase)","سپلائر کے بغیر (نقد خریداری)"],paidNow:["Paid now","ابھی ادا کیا"],weOwe:["We owe","ہمیں دینا ہے"],paySupplier:["Pay supplier","سپلائر کو ادائیگی"],
 purchases:["Purchases","خریداری"],newPurchase:["New purchase","نئی خریداری"],delivery:["Delivery","ڈیلیوری"],del_none:["Customer collects","کسٹمر خود لے جائے گا"],
 del_cust:["Customer pays for delivery","ڈیلیوری کا خرچ کسٹمر دے گا"],del_we:["We pay, add to bill","ہم ادا کریں گے، بل میں شامل"],delCost:["Delivery cost","ڈیلیوری خرچ"],delCharge:["Delivery charges","ڈیلیوری چارجز"],
@@ -147,7 +151,7 @@ staffCan:["Staff: can add entries (jobs, payments, purchases, attendance, worker
 addUserHow:["To add a person: open this page in Claude, press Share, invite their email. Choose Contributor for Staff or Editor for Admin. They sign in with their own (free) Claude account. To remove them, remove them in the same Share menu.","نیا بندہ شامل کرنے کے لیے: Claude میں اس پیج پر Share دبائیں، اس کی ای میل سے انوائٹ کریں۔ سٹاف کے لیے Contributor اور ایڈمن کے لیے Editor چنیں۔ وہ اپنے (مفت) Claude اکاؤنٹ سے لاگ ان ہوگا۔ ہٹانے کے لیے اسی Share مینو میں سے ہٹا دیں۔"],week:["Week","ہفتہ"],payDay:["Pay day (Thursday)","ادائیگی کا دن (جمعرات)"],fridayOff:["Friday off","جمعہ چھٹی"],attHint:["Tap a day to mark present, tap again for half day / absent / clear. Past weeks can be edited (password needed to change a mark).","دن پر ٹیپ کریں: حاضر، پھر آدھا دن، غیر حاضر، خالی۔ پچھلے ہفتے بھی ایڈٹ ہو سکتے ہیں (نشان بدلنے کے لیے پاسورڈ)۔"],
 w_salary:["Salary","تنخواہ پر"],salaryPer:["Salary is","تنخواہ"],perWeek:["per week","ہفتہ وار"],perMonth:["per month","ماہانہ"],otRate:["Overtime rate / hour","اوور ٹائم ریٹ / گھنٹہ"],overtime:["Overtime (extra time)","اضافی وقت (اوور ٹائم)"],
 wageDaily:["Daily wage","روزانہ اجرت"],wagePiece:["Rate per piece","فی پیس ریٹ"],wageSalary:["Salary amount","تنخواہ کی رقم"],pieces:["Number of pieces","پیس کی تعداد"],ratePiece:["Rate per piece","فی پیس ریٹ"],hours:["Overtime hours","اوور ٹائم گھنٹے"],
-baseEarned:["Salary / wage","تنخواہ / اجرت"],pieceEarned:["Piece work","پیس ورک"],today:["This week","اس ہفتے"],period:["Period","مدت"],salaryReport:["Salary for this period (shown separately)","اس مدت کی تنخواہ (الگ دکھائی گئی)"],salaryCash:["Salary cash paid (advance + payment)","تنخواہ نقد ادا (ایڈوانس + ادائیگی)"],netAfterSal:["Net cash after salary","تنخواہ کے بعد خالص نقد"],salary:["Salary","تنخواہ"],totEarned:["Total earned","کل کمائی"],totAdv:["Total advances","کل ایڈوانس"],totPaid:["Total paid","کل ادا شدہ"],totPayable:["Total payable","کل واجب الادا"],salaryNote:["Salary is kept separate. It is not counted in Accounts or Reports.","تنخواہ الگ رکھی گئی ہے۔ یہ حسابات یا رپورٹس میں شامل نہیں۔"],presentDays:["Present days","حاضر دن"],payType:["Payment","ادائیگی"],pay_full:["Paid in full now","پوری ادائیگی ابھی کی"],pay_credit:["On credit (udhaar), nothing paid","ادھار، ابھی کچھ ادا نہیں کیا"],pay_part:["Part paid, rest on credit","کچھ ادا کیا، باقی ادھار"],remaining:["Remaining (udhaar)","باقی (ادھار)"],payDue:["Promise to pay by","ادائیگی کی تاریخ"],needSupplier:["Choose a supplier for credit purchases","ادھار کے لیے سپلائر چنیں"],late:["Late","لیٹ"],lateJobs:["Late jobs","لیٹ جابز"],daysLate:["days late","دن لیٹ"],kind:["Type","قسم"],kind_none:["— Select —","— چنیں —"],kind_die:["Die","ڈائی"],kind_shaft:["Shaft","شافٹ"],kind_custom:["Custom","کسٹم"],kindName:["Type name (e.g. plate, roller)","قسم کا نام (مثلاً پلیٹ، رولر)"],kind_full:["Complete mould","مکمل مولڈ"],kind_male:["Male mould","میل مولڈ"],kind_female:["Female mould","فی میل مولڈ"],itemN:["Item","آئٹم"],newPass:["New password","نیا پاسورڈ"],confirmPass:["Confirm new password","نیا پاسورڈ دوبارہ لکھیں"],passMismatch:["Passwords do not match","پاسورڈ میل نہیں کھاتے"],remind:["WhatsApp reminder","واٹس ایپ یاد دہانی"],paidFull:["Fully paid","مکمل ادا"],noCustomer:["Choose a customer first","پہلے کسٹمر چنیں"],noItems:["Add at least one item","کم از کم ایک آئٹم شامل کریں"]
+baseEarned:["Salary / wage","تنخواہ / اجرت"],pieceEarned:["Piece work","پیس ورک"],today:["This week","اس ہفتے"],period:["Period","مدت"],salaryReport:["Salary for this period (shown separately)","اس مدت کی تنخواہ (الگ دکھائی گئی)"],salaryCash:["Salary cash paid (advance + payment)","تنخواہ نقد ادا (ایڈوانس + ادائیگی)"],netAfterSal:["Net cash after salary","تنخواہ کے بعد خالص نقد"],salary:["Salary","تنخواہ"],totEarned:["Total earned","کل کمائی"],totAdv:["Total advances","کل ایڈوانس"],totPaid:["Total paid","کل ادا شدہ"],totPayable:["Total payable","کل واجب الادا"],salaryNote:["Salary is kept separate from cash accounts; reports show it in its own section.","تنخواہ نقد حسابات سے الگ رکھی گئی ہے؛ رپورٹ میں اس کا الگ حصہ دکھایا جاتا ہے۔"],presentDays:["Present days","حاضر دن"],payType:["Payment","ادائیگی"],pay_full:["Paid in full now","پوری ادائیگی ابھی کی"],pay_credit:["On credit (udhaar), nothing paid","ادھار، ابھی کچھ ادا نہیں کیا"],pay_part:["Part paid, rest on credit","کچھ ادا کیا، باقی ادھار"],remaining:["Remaining (udhaar)","باقی (ادھار)"],payDue:["Promise to pay by","ادائیگی کی تاریخ"],needSupplier:["Choose a supplier for credit purchases","ادھار کے لیے سپلائر چنیں"],late:["Late","لیٹ"],lateJobs:["Late jobs","لیٹ جابز"],daysLate:["days late","دن لیٹ"],kind:["Type","قسم"],kind_none:["— Select —","— چنیں —"],kind_die:["Die","ڈائی"],kind_shaft:["Shaft","شافٹ"],kind_custom:["Custom","کسٹم"],kindName:["Type name (e.g. plate, roller)","قسم کا نام (مثلاً پلیٹ، رولر)"],kind_full:["Complete mould","مکمل مولڈ"],kind_male:["Male mould","میل مولڈ"],kind_female:["Female mould","فی میل مولڈ"],itemN:["Item","آئٹم"],newPass:["New password","نیا پاسورڈ"],confirmPass:["Confirm new password","نیا پاسورڈ دوبارہ لکھیں"],passMismatch:["Passwords do not match","پاسورڈ میل نہیں کھاتے"],remind:["WhatsApp reminder","واٹس ایپ یاد دہانی"],paidFull:["Fully paid","مکمل ادا"],noCustomer:["Choose a customer first","پہلے کسٹمر چنیں"],noItems:["Add at least one item","کم از کم ایک آئٹم شامل کریں"]
 };
 let lang=(()=>{try{return localStorage.getItem("wm_lang")||"ur"}catch(e){return"ur"}})();
 const t=k=>(T[k]||[k,k])[lang==="ur"?1:0];
@@ -360,17 +364,18 @@ function setNav(o){document.body.classList.toggle("navopen",o);const b=$("#menuB
 function closeNav(){setNav(false)}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#menuBtn")){setNav(!document.body.classList.contains("navopen"))}else if(e.target.id==="navBg")closeNav()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeNav()});
-const TABS=["home","jobs","customers","calc","suppliers","stock","expenses","labour","salary","accounts","reports","settings"];
+const TABS=["home","jobs","customers","calc","suppliers","stock","expenses","labour","accounts","settings"];
+function seg(key,opts,cur){return `<div class="seg">${opts.map(([v,l])=>`<button class="${cur===v?"on":""}" data-act="seg" data-k="${key}" data-v="${v}">${l}</button>`).join("")}</div>`}
 function render(){
   document.documentElement.lang=lang==="ur"?"ur":"en";document.documentElement.dir=lang==="ur"?"rtl":"ltr";document.body.classList.toggle("ur",lang==="ur");document.body.classList.toggle("staff",!isAdmin());
   $("#logo").src=LOGO;$("#ttl").textContent=S.shopName||"Al-Madina Electroplating";
   $("#langBtn").textContent=lang==="ur"?"English":"اردو";{const ob=$("#outBtn");if(ob){ob.textContent="⎋";ob.title=t("signOut");ob.setAttribute("aria-label",t("signOut"))}}
-  const tabsOk=TABS.filter(k=>isAdmin()||!["settings","salary","accounts","reports","expenses"].includes(k));if(!tabsOk.includes(tab))tab="home";
+  const tabsOk=TABS.filter(k=>isAdmin()||!["settings","accounts","expenses"].includes(k));if(!tabsOk.includes(tab))tab="home";
   $("#nav").innerHTML=tabsOk.map(k=>`<button data-tab="${k}" class="${tab===k?"on":""}">${t(k)}</button>`).join("")+`<div class="navtools"><button class="b s" id="langBtn2">${lang==="ur"?"English":"اردو"}</button><button class="b s" data-act="signOut">⎋ ${t("signOut")}</button></div>`;
   {const l2=$("#langBtn2");if(l2)l2.onclick=()=>$("#langBtn").click()}
   updateSync();if(!db&&!hasLocal){$("#app").innerHTML=`<div class="card empty">${t("needDb")}</div>`;return}
   if(!window.__fr&&document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)&&document.activeElement.closest("#app")&&(document.activeElement.dataset.keep||document.activeElement.closest("#calcbox")))return;
-  $("#app").innerHTML=({home:gSearch,jobs,customers,calc,suppliers,stock,expenses,labour,salary,accounts,reports,settings})[tab]();
+  $("#app").innerHTML=({home:gSearch,jobs,customers,calc,suppliers,stock,expenses,labour,accounts,settings})[tab]();
 }
 /* ---------- HOME ---------- */
 function gSearch(){
@@ -649,22 +654,27 @@ function dailyLabCard(from){
   <tr style="border-top:2px solid var(--line)"><td><b>${t("dlTotal")}</b></td><td><b>${fmt(tw)}</b></td><td><b>${fmt(tp)}</b></td><td><b>${fmt(tw+tp+sal)}</b></td><td><b>${fmt(tc)}</b></td></tr></table></div></div>`}
 function dayName(i){return (lang==="ur"?["ہفتہ","اتوار","پیر","منگل","بدھ","جمعرات"]:["Sat","Sun","Mon","Tue","Wed","Thu"])[i]}
 function weekBar(key,pre){const s=ui[key];return `<div class="row" style="margin-bottom:10px;align-items:flex-end"><button class="b s sm fit" data-act="${pre}Prev">‹</button><div><label>${t("week")}</label><input type="date" id="${pre}w" value="${s}"></div><button class="b s sm fit" data-act="${pre}Next">›</button><button class="b s sm fit" data-act="${pre}Today">${t("today")}</button></div><p class="mute" style="margin:0 0 10px"><span class="num">${s} → ${addDays(s,6)}</span> · ${t("payDay")}: <span class="num">${addDays(s,5)}</span> · ${t("fridayOff")}</p>`}
-function labour(){
-  const ws=ui.attWeek;const days=[0,1,2,3,4,5].map(i=>addDays(ws,i));
-  const sym=a=>!a?"–":a.status==="P"?"✓":a.status==="H"?"½":"✗";
-  return `<div class="row" style="margin-bottom:10px"><button class="b fit" data-act="newWorker">${t("newWorker")}</button></div>
-  <div class="card"><h3>${t("attendance")}</h3>${weekBar("attWeek","att")}
+function labAtt(ws){
+  const days=[0,1,2,3,4,5].map(i=>addDays(ws,i));const sym=a=>!a?"–":a.status==="P"?"✓":a.status==="H"?"½":"✗";
+  return `<div class="card"><h3>${t("attendance")}</h3>
   ${D.workers.filter(w=>wtype(w)==="daily").map(w=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(w.name)}</b><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px">${days.map((d,i)=>{const a=D.attendance.find(x=>x.id===d+"_"+w.id);return `<button class="b sm ${a?(a.status==="A"?"d":""):"s"}" data-att="${w.id}" data-d="${d}" style="padding:6px 2px"><span style="font-size:11px;display:block">${dayName(i)}</span><span style="font-size:11px" class="num">${d.slice(8)}</span><br>${sym(a)}</button>`}).join("")}</div></div>`).join("")||`<div class="empty">${t("none")}</div>`}
-  <p class="mute" style="font-size:13px">${t("attHint")}</p></div>
+  <p class="mute" style="font-size:13px">${t("attHint")}</p></div>`}
+function labWorkers(ws){
+  return `<div class="row" style="margin-bottom:10px"><button class="b fit" data-act="newWorker">${t("newWorker")}</button></div>
   <div class="card"><h3>${t("workers")}</h3>${D.workers.length?D.workers.map(w=>{const c=periodCalc(w,ws,addDays(ws,6),"week");const ty=wtype(w);return `<div class="item"><div><b>${esc(w.name)}</b> <span class="tag">${t("w_"+ty)}: ${fmt(w.wage)}${ty==="salary"?" / "+t(w.type==="monthly"||w.wper==="month"?"perMonth":"perWeek"):""}</span>${ty==="daily"?`<div class="mute" style="font-size:13px">${t("presentDays")}: <span class="num">${c.pres}</span></div>`:""}</div><div><button class="b s sm" data-act="viewWorker" data-id="${w.id}">${t("view")}</button></div></div>`}).join(""):`<div class="empty">${t("none")}</div>`}</div>`}
-function salary(){
-  const from=ui.salWeek,to=addDays(from,6);const cs=D.workers.map(w=>({w,c:weekCalc(w,from)}));const sum=k=>cs.reduce((a,x)=>a+x.c[k],0);
-  return `<p class="mute" style="margin-top:0">${t("salaryNote")}</p>${weekBar("salWeek","sal")}
+function labWeek(from){
+  const to=addDays(from,6);const cs=D.workers.map(w=>({w,c:weekCalc(w,from)}));const sum=k=>cs.reduce((a,x)=>a+x.c[k],0);
+  return `<p class="mute" style="margin:0 0 10px;font-size:13px">${t("salaryNote")}</p>
   <div class="grid"><div class="stat"><span>${t("totEarned")}</span><b>${money(sum("earned"))}</b></div><div class="stat"><span>${t("totAdv")}</span><b>${money(sum("adv"))}</b></div><div class="stat"><span>${t("totPaid")}</span><b>${money(sum("paid"))}</b></div><div class="stat"><span>${t("totPayable")}</span><b class="${sum("payable")>0?"bad":"ok"}">${money(sum("payable"))}</b></div>${sum("advAfter")>0?`<div class="stat"><span>${t("advFwdTot")}</span><b class="bad">${money(sum("advAfter"))}</b></div>`:""}</div>
   <div class="card" style="margin-top:12px"><h3>${t("salary")}</h3>${cs.length?cs.map(({w,c})=>{const ty=wtype(w);return `<div class="item" style="align-items:flex-start"><div style="flex:1 1 200px"><b>${esc(w.name)}</b> <span class="tag">${t("w_"+ty)}: ${fmt(w.wage)}</span>
   <div class="mute" style="font-size:13px">${ty==="daily"?`${t("presentDays")}: <span class="num">${c.pres}</span> · `:""}${ty!=="piece"?`${t("baseEarned")}: ${fmt(c.base)} · `:""}${ty==="piece"?`${t("pieceEarned")}: ${fmt(c.piece)} · `:""}${ty!=="piece"&&c.ot?`${t("overtime")}: ${fmt(c.ot)} · `:""}${t("earned")}: ${fmt(c.earned)} · ${t("giveAdv")}: ${fmt(c.adv)} · ${t("paid")}: ${fmt(c.paid)}${c.open?` · ${t("carryOpen")}: ${fmt(c.open)}`:""}</div>
   <div>${c.advAfter>0?`<b class="bad">${t("advForward")}: ${money(c.advAfter)}</b>`:`<b class="${c.payable>0?"":"ok"}">${t("payable")}: ${money(c.payable)}</b>`}</div></div>
-  <div class="row fit" style="justify-content:flex-end"><button class="b s sm fit" data-wtx="advance" data-id="${w.id}">${t("giveAdv")}</button>${ty==="piece"?`<button class="b s sm fit" data-wtx="piece" data-id="${w.id}">${t("giveWork")}</button>`:`<button class="b s sm fit" data-wtx="ot" data-id="${w.id}">${t("overtime")}</button>`}<button class="b sm fit" data-wtx="payment" data-id="${w.id}">${t("paySal")}</button><button class="b s sm fit" data-act="viewWorker" data-id="${w.id}">${t("view")}</button></div></div>`}).join(""):`<div class="empty">${t("none")}</div>`}</div>${dailyLabCard(from)}`}
+  <div class="row fit" style="justify-content:flex-end"><button class="b s sm fit" data-wtx="advance" data-id="${w.id}">${t("giveAdv")}</button>${ty==="piece"?`<button class="b s sm fit" data-wtx="piece" data-id="${w.id}">${t("giveWork")}</button>`:`<button class="b s sm fit" data-wtx="ot" data-id="${w.id}">${t("overtime")}</button>`}<button class="b sm fit" data-wtx="payment" data-id="${w.id}">${t("paySal")}</button><button class="b s sm fit" data-act="viewWorker" data-id="${w.id}">${t("view")}</button></div></div>`}).join(""):`<div class="empty">${t("none")}</div>`}</div>`}
+function labour(){
+  const adm=isAdmin();const secs=adm?[["wk",t("secWeek")],["att",t("attendance")],["day",t("secDaily")],["wrk",t("workers")]]:[["att",t("attendance")],["wrk",t("workers")]];
+  let sec=ui.labSec||secs[0][0];if(!secs.some(x=>x[0]===sec))sec=secs[0][0];const from=ui.salWeek;
+  const inner=sec==="wk"?labWeek(from):sec==="att"?labAtt(from):sec==="day"?dailyLabCard(from):labWorkers(from);
+  return seg("labSec",secs,sec)+(sec==="wrk"?"":weekBar("salWeek","sal"))+inner}
 function workerForm(w){
   if(!w&&!isAdmin()){toast(t("adminOnly"));return}
   const isNew=!w;w=w||{type:"daily"};const ty0=wtype(w);
@@ -777,50 +787,50 @@ function outLines(mon){
   D.jobs.filter(j=>inM(j.received)&&j.delMode==="we"&&num(j.delCost)>0).forEach(j=>L.push({d:j.received,k:"del",l:t("delivery")+" · "+custName(j.customerId),a:num(j.delCost)}));
   D.expenses.filter(x=>inM(x.date)&&num(x.amount)>0).forEach(x=>L.push({d:x.date,k:"exp",l:expLabel(x)+(x.note?" · "+x.note:""),a:num(x.amount)}));
   return L}
-function debtors(){const out=[];D.customers.forEach(c=>{const b=custBal(c.id);if(b<=0)return;let rem=D.payments.filter(p=>p.customerId===c.id).reduce((a,p)=>a+num(p.amount),0);let old="";custJobs(c.id).sort((a,b)=>(a.received||"").localeCompare(b.received||"")).some(j=>{const n=jobNet(j);if(rem>=n){rem-=n;return false}old=j.received||"";return true});const age=old?Math.max(0,Math.round((new Date(todayStr())-new Date(old))/864e5)):0;out.push({c,b,old,age})});return out.sort((a,b)=>b.b-a.b).slice(0,10)}
+function debtors(){const out=[];D.customers.forEach(c=>{const b=custBal(c.id);if(b<=0)return;let rem=D.payments.filter(p=>p.customerId===c.id).reduce((a,p)=>a+num(p.amount),0);let old="";custJobs(c.id).sort((a,b)=>(a.received||"").localeCompare(b.received||"")).some(j=>{const n=jobNet(j);if(rem>=n){rem-=n;return false}old=j.received||"";return true});const age=old?Math.max(0,Math.round((new Date(todayStr())-new Date(old))/864e5)):0;out.push({c,b,old,age})});return out.sort((a,b)=>b.b-a.b)}
 function svcRevenue(inM){const m={};D.jobs.filter(j=>inM(j.received)).forEach(j=>(j.items||[]).forEach(i=>{const base=((num(i.l)&&num(i.w))?num(i.l)*num(i.w):1)*(num(i.qty)||1);svcList(i).forEach(x=>{const n=(x.name||"—").trim()||"—";m[n]=(m[n]||0)+base*num(x.rate)})}));const tot=Object.values(m).reduce((a,v)=>a+v,0);return {rows:Object.entries(m).sort((a,b)=>b[1]-a[1]),tot}}
-function reports(){
-  const R=repRange();const mon=R;const inM=d=>(d||"")>=R.from&&(d||"")<=R.to;
+function accData(){
+  const R=repRange();const inM=d=>(d||"")>=R.from&&(d||"")<=R.to;
   const billed=D.jobs.filter(j=>inM(j.received)).reduce((a,j)=>a+jobNet(j),0);
-  const inc=D.payments.filter(p=>inM(p.date)).reduce((a,p)=>a+num(p.amount),0);
+  const ins=D.payments.filter(p=>inM(p.date)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));const inc=ins.reduce((a,p)=>a+num(p.amount),0);
   const purch=D.stock.filter(s=>inM(s.date)).reduce((a,s)=>a+num(s.cost),0);
-  const out=outLines(mon);const sum=k=>out.filter(o=>o.k===k).reduce((a,o)=>a+o.a,0);const sup=sum("sup"),dlv=sum("del"),exp=sum("exp");
+  const outs=outLines(R).sort((a,b)=>(b.d||"").localeCompare(a.d||""));const sum=k=>outs.filter(o=>o.k===k).reduce((a,o)=>a+o.a,0);const sup=sum("sup"),dlv=sum("del"),exp=sum("exp"),outTot=outs.reduce((a,o)=>a+o.a,0);
   const days={};const add=(d,k,v)=>{(days[d]=days[d]||{billed:0,inc:0,out:0})[k]+=v};
-  D.jobs.filter(j=>inM(j.received)).forEach(j=>add(j.received,"billed",jobNet(j)));D.payments.filter(p=>inM(p.date)).forEach(p=>add(p.date,"inc",num(p.amount)));out.forEach(o=>add(o.d,"out",o.a));
-  const ds=Object.keys(days).sort().reverse();const net=inc-sup-dlv-exp;
-  const wcs=D.workers.map(w=>({w,c:ui.repMode==="month"?periodCalc(w,R.from,R.to,"month"):weekCalc(w,R.from)}));const wsum=k=>wcs.reduce((a,x)=>a+x.c[k],0);const salCash=wsum("adv")+wsum("paid");
-  const labE=wsum("earned"),profit=billed-purch-dlv-exp-labE;const sr=svcRevenue(inM);const db=debtors();
-  const profitCard=`<div class="card" style="margin-top:12px"><h3>${t("profitTitle")}</h3>
-  <div class="grid"><div class="stat"><span>${t("billed")}</span><b>${money(billed)}</b></div><div class="stat"><span>${t("purchases")}</span><b>- ${money(purch)}</b></div><div class="stat"><span>${t("deliveryPaid")}</span><b>- ${money(dlv)}</b></div><div class="stat"><span>${t("expenses")}</span><b>- ${money(exp)}</b></div><div class="stat"><span>${t("profitBefore")}</span><b class="${profit+labE>=0?"ok":"bad"}">${money(profit+labE)}</b></div><div class="stat"><span>${t("labourEarned")}</span><b>- ${money(labE)}</b></div><div class="stat"><span>${t("profitAfter")}</span><b class="${profit>=0?"ok":"bad"}">${money(profit)}</b></div></div>
-  <p class="mute" style="font-size:12.5px;margin:8px 0 0">${t("profitNote")}</p>
-  ${sr.rows.length?`<h3 style="margin-top:12px">${t("svcRevenue")}</h3><div class="tw"><table><tr><th>${t("service")}</th><th>${t("amount")}</th><th>${t("share")}</th></tr>${sr.rows.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${fmt(v)}</td><td>${sr.tot?Math.round(v/sr.tot*100):0}%</td></tr>`).join("")}</table></div>`:""}</div>`;
-  const debtCard=`<div class="card" style="margin-top:12px"><h3>${t("topDue")}</h3>${db.length?`<div class="tw"><table><tr><th>${t("name")}</th><th>${t("balance")}</th><th>${t("oldestUnpaid")}</th><th></th></tr>${db.map(x=>`<tr><td><b>${esc(x.c.name)}</b></td><td class="bad">${fmt(x.b)}</td><td>${x.old?`<span class="num">${esc(x.old)}</span> <span class="tag ${x.age>30?"bad":""}">${x.age} ${t("ageDays")}</span>`:"—"}</td><td style="white-space:nowrap"><button class="b s sm" data-act="viewCust" data-id="${x.c.id}">${t("ledger")}</button> <a class="b g sm" target="_blank" rel="noopener" href="${remindLink(x.c.id)}">${t("remind")}</a></td></tr>`).join("")}</table></div>`:`<div class="empty">${t("noneOwed")}</div>`}</div>`;
-  return `${periodBar()}
-  <div class="grid"><div class="stat"><span>${t("billed")}</span><b>${money(billed)}</b></div><div class="stat"><span>${t("income")}</span><b class="ok">${money(inc)}</b></div><div class="stat"><span>${t("purchases")}</span><b>${money(purch)}</b></div><div class="stat"><span>${t("supplierPaid")}</span><b>${money(sup)}</b></div><div class="stat"><span>${t("deliveryPaid")}</span><b>${money(dlv)}</b></div><div class="stat"><span>${t("expenses")}</span><b>${money(exp)}</b></div><div class="stat"><span>${t("netCash")}</span><b class="${net>=0?"ok":"bad"}">${money(net)}</b></div></div>
-  ${profitCard}${debtCard}
-  <div class="card" style="margin-top:12px"><h3>${t("salaryReport")}</h3>
-  <div class="grid" style="margin-bottom:8px"><div class="stat"><span>${t("totEarned")}</span><b>${money(wsum("earned"))}</b></div><div class="stat"><span>${t("salaryCash")}</span><b>${money(salCash)}</b></div><div class="stat"><span>${t("totPayable")}</span><b class="${wsum("payable")>0?"bad":"ok"}">${money(wsum("payable"))}</b></div><div class="stat"><span>${t("netAfterSal")}</span><b class="${net-salCash>=0?"ok":"bad"}">${money(net-salCash)}</b></div></div>
-  <div class="tw"><table><tr><th>${t("name")}</th><th>${t("earned")}</th><th>${t("giveAdv")}</th><th>${t("paid")}</th><th>${t("payable")}</th></tr>${wcs.map(({w,c})=>`<tr><td>${esc(w.name)}</td><td>${fmt(c.earned)}</td><td>${fmt(c.adv)}</td><td>${fmt(c.paid)}</td><td class="${c.payable>0?"bad":"ok"}">${fmt(c.payable)}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">${t("none")}</td></tr>`}</table></div></div>
-  <div class="card" style="margin-top:12px"><h3>${t("daily")}</h3><div class="tw"><table><tr><th>${t("date")}</th><th>${t("billed")}</th><th>${t("moneyIn")}</th><th>${t("moneyOut")}</th></tr>${ds.map(d=>`<tr><td>${d}</td><td>${fmt(days[d].billed)}</td><td class="ok">${fmt(days[d].inc)}</td><td>${fmt(days[d].out)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">${t("none")}</td></tr>`}</table></div></div>`}
-/* ---------- ACCOUNTS ---------- */
+  D.jobs.filter(j=>inM(j.received)).forEach(j=>add(j.received,"billed",jobNet(j)));ins.forEach(p=>add(p.date,"inc",num(p.amount)));outs.forEach(o=>add(o.d,"out",o.a));
+  const wcs=D.workers.map(w=>({w,c:ui.repMode==="month"?periodCalc(w,R.from,R.to,"month"):weekCalc(w,R.from)}));const wsum=k=>wcs.reduce((a,x)=>a+x.c[k],0);
+  const net=inc-sup-dlv-exp,salCash=wsum("adv")+wsum("paid"),labE=wsum("earned");
+  return {R,inM,billed,ins,inc,purch,outs,sup,dlv,exp,outTot,days,ds:Object.keys(days).sort().reverse(),wcs,wsum,net,salCash,labE,profit:billed-purch-dlv-exp-labE}}
+const kpi=(l,v,c)=>`<div class="stat"><span>${l}</span><b class="${c||""}">${v}</b></div>`;
+function accOverview(){
+  const a=accData();const sr=svcRevenue(a.inM);const row=(l,v,c,b)=>`<tr><td>${b?`<b>${l}</b>`:l}</td><td style="text-align:end" class="${c||""}">${b?`<b>${v}</b>`:v}</td></tr>`;
+  return `<div class="grid">${kpi(t("billed"),money(a.billed))}${kpi(t("income"),money(a.inc),"ok")}${kpi(t("netCash"),money(a.net),a.net>=0?"ok":"bad")}${kpi(t("profitAfter"),money(a.profit),a.profit>=0?"ok":"bad")}</div>
+  <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <div class="card"><h3>${t("cashFlow")}</h3><div class="tw"><table>${row(t("income"),money(a.inc),"ok")}${row(t("supplierPaid"),"- "+money(a.sup))}${row(t("deliveryPaid"),"- "+money(a.dlv))}${row(t("expenses"),"- "+money(a.exp))}${row(t("netCash"),money(a.net),a.net>=0?"ok":"bad",1)}</table></div></div>
+  <div class="card"><h3>${t("profitTitle")}</h3><div class="tw"><table>${row(t("billed"),money(a.billed))}${row(t("purchases"),"- "+money(a.purch))}${row(t("deliveryPaid"),"- "+money(a.dlv))}${row(t("expenses"),"- "+money(a.exp))}${row(t("profitBefore"),money(a.profit+a.labE),a.profit+a.labE>=0?"ok":"bad",1)}${row(t("labourEarned"),"- "+money(a.labE))}${row(t("profitAfter"),money(a.profit),a.profit>=0?"ok":"bad",1)}</table></div>
+  <p class="mute" style="font-size:12.5px;margin:8px 0 0">${t("profitNote")}</p></div></div>
+  ${sr.rows.length?`<div class="card"><h3>${t("svcRevenue")}</h3><div class="tw"><table><tr><th>${t("service")}</th><th style="text-align:end">${t("amount")}</th><th style="text-align:end">${t("share")}</th></tr>${sr.rows.map(([n,v])=>`<tr><td>${esc(n)}</td><td style="text-align:end">${fmt(v)}</td><td style="text-align:end">${sr.tot?Math.round(v/sr.tot*100):0}%</td></tr>`).join("")}</table></div></div>`:""}
+  <div class="card"><h3>${t("salaryReport")}</h3>
+  <div class="grid" style="margin-bottom:10px">${kpi(t("totEarned"),money(a.wsum("earned")))}${kpi(t("salaryCash"),money(a.salCash))}${kpi(t("totPayable"),money(a.wsum("payable")),a.wsum("payable")>0?"bad":"ok")}${kpi(t("netAfterSal"),money(a.net-a.salCash),a.net-a.salCash>=0?"ok":"bad")}</div>
+  <div class="tw"><table><tr><th>${t("name")}</th><th>${t("earned")}</th><th>${t("giveAdv")}</th><th>${t("paid")}</th><th>${t("payable")}</th></tr>${a.wcs.map(({w,c})=>`<tr><td>${esc(w.name)}</td><td>${fmt(c.earned)}</td><td>${fmt(c.adv)}</td><td>${fmt(c.paid)}</td><td class="${c.payable>0?"bad":"ok"}">${fmt(c.payable)}</td></tr>`).join("")||`<tr><td colspan="5" class="empty">${t("none")}</td></tr>`}</table></div></div>`}
+function accDue(){
+  const recv=debtors();const pay=D.suppliers.map(c=>({c,b:suppBal(c.id)})).filter(x=>x.b>0).sort((a,b)=>b.b-a.b);
+  const tr=recv.reduce((a,x)=>a+x.b,0),tp=pay.reduce((a,x)=>a+x.b,0);
+  return `<div class="grid">${kpi(t("toReceive"),money(tr),"ok")}${kpi(t("toPay"),money(tp),"bad")}${kpi(t("netPos"),money(tr-tp),tr-tp>=0?"ok":"bad")}</div>
+  <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <div class="card"><h3>${t("toReceive")}</h3>${recv.map(x=>`<div class="item"><div><b>${esc(x.c.name)}</b><br><span class="mute"><span class="num">${esc(x.c.phone||"")}</span>${x.old?` · ${t("oldestUnpaid")}: <span class="num">${esc(x.old)}</span> <span class="tag ${x.age>30?"bad":""}">${x.age} ${t("ageDays")}</span>`:""}</span></div><div style="text-align:end"><b class="ok">${money(x.b)}</b><br><button class="b s sm" data-act="viewCust" data-id="${x.c.id}">${t("ledger")}</button> <a class="b g sm" target="_blank" rel="noopener" href="${remindLink(x.c.id)}">${t("remind")}</a></div></div>`).join("")||`<div class="empty">${t("noneOwed")}</div>`}</div>
+  <div class="card"><h3>${t("toPay")}</h3>${pay.map(x=>`<div class="item"><div><b>${esc(x.c.name)}</b><br><span class="mute">${t("supplier")}</span></div><div style="text-align:end"><b class="bad">${money(x.b)}</b><br><button class="b s sm" data-act="viewSupp" data-id="${x.c.id}">${t("ledger")}</button></div></div>`).join("")||`<div class="empty">${t("noneOwed")}</div>`}</div></div>`}
+function accTx(){
+  const a=accData();
+  return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+  <div class="card"><h3>${t("moneyIn")}: <span class="ok">${money(a.inc)}</span></h3>${a.ins.map(p=>`<div class="item"><div>${esc(p.date||"")} · ${esc(custName(p.customerId))}<br><span class="mute">${p.method==="bank"?"Bank":t("cash")} ${esc(p.note||"")}</span></div><div class="ok">${money(p.amount)}</div></div>`).join("")||`<div class="empty">${t("none")}</div>`}</div>
+  <div class="card"><h3>${t("moneyOut")}: <span class="bad">${money(a.outTot)}</span></h3>${a.outs.map(o=>`<div class="item"><div>${esc(o.d||"")} · ${esc(o.l)}</div><div class="bad">${money(o.a)}</div></div>`).join("")||`<div class="empty">${t("none")}</div>`}</div></div>`}
+function accDaily(){
+  const a=accData();
+  return `<div class="card"><h3>${t("daily")}</h3><div class="tw"><table><tr><th>${t("date")}</th><th>${t("billed")}</th><th>${t("moneyIn")}</th><th>${t("moneyOut")}</th></tr>${a.ds.map(d=>`<tr><td>${d}</td><td>${fmt(a.days[d].billed)}</td><td class="ok">${fmt(a.days[d].inc)}</td><td>${fmt(a.days[d].out)}</td></tr>`).join("")||`<tr><td colspan="4" class="empty">${t("none")}</td></tr>`}</table></div></div>`}
 function accounts(){
-  const R=repRange();const mon=R;const inM=d=>(d||"")>=R.from&&(d||"")<=R.to;
-  const recv=D.customers.map(c=>({c,b:custBal(c.id)})).filter(x=>x.b>0).sort((a,b)=>b.b-a.b);
-  const pay=D.suppliers.map(c=>({c,b:suppBal(c.id)})).filter(x=>x.b>0).sort((a,b)=>b.b-a.b);
-  const wk=[];
-  const tr=recv.reduce((a,x)=>a+x.b,0),tp=pay.reduce((a,x)=>a+x.b,0)+wk.reduce((a,x)=>a+x.b,0);
-  const ins=D.payments.filter(p=>inM(p.date)).sort((a,b)=>(b.date||"").localeCompare(a.date||""));const outs=outLines(mon).sort((a,b)=>(b.d||"").localeCompare(a.d||""));
-  const ti=ins.reduce((a,p)=>a+num(p.amount),0),to=outs.reduce((a,o)=>a+o.a,0);
-  return `<div class="grid"><div class="stat"><span>${t("toReceive")}</span><b class="ok">${money(tr)}</b></div><div class="stat"><span>${t("toPay")}</span><b class="bad">${money(tp)}</b></div><div class="stat"><span>${t("netPos")}</span><b class="${tr-tp>=0?"ok":"bad"}">${money(tr-tp)}</b></div></div>
-  <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
-  <div class="card"><h3>${t("toReceive")}</h3>${recv.map(x=>`<div class="item"><div><b>${esc(x.c.name)}</b><br><span class="mute"><span class="num">${esc(x.c.phone||"")}</span></span></div><div style="text-align:end"><b class="ok">${money(x.b)}</b><br><button class="b s sm" data-act="viewCust" data-id="${x.c.id}">${t("ledger")}</button> <a class="b g sm" target="_blank" rel="noopener" href="${remindLink(x.c.id)}">${t("remind")}</a></div></div>`).join("")||`<div class="empty">${t("noneOwed")}</div>`}</div>
-  <div class="card"><h3>${t("toPay")}</h3>${pay.map(x=>`<div class="item"><div><b>${esc(x.c.name)}</b><br><span class="mute">${t("supplier")}</span></div><div style="text-align:end"><b class="bad">${money(x.b)}</b><br><button class="b s sm" data-act="viewSupp" data-id="${x.c.id}">${t("ledger")}</button></div></div>`).join("")}
-  ${wk.map(x=>`<div class="item"><div><b>${esc(x.w.name)}</b><br><span class="mute">${t("wkDue")}</span></div><div style="text-align:end"><b class="bad">${money(x.b)}</b></div></div>`).join("")}
-  ${(!pay.length&&!wk.length)?`<div class="empty">${t("noneOwed")}</div>`:""}</div></div>
-  <div style="margin:12px 0 4px">${periodBar()}</div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
-  <div class="card"><h3>${t("moneyIn")}: <span class="ok">${money(ti)}</span></h3>${ins.map(p=>`<div class="item"><div>${esc(p.date||"")} · ${esc(custName(p.customerId))}<br><span class="mute">${p.method==="bank"?"Bank":t("cash")} ${esc(p.note||"")}</span></div><div class="ok">${money(p.amount)}</div></div>`).join("")||`<div class="empty">${t("none")}</div>`}</div>
-  <div class="card"><h3>${t("moneyOut")}: <span class="bad">${money(to)}</span></h3>${outs.map(o=>`<div class="item"><div>${esc(o.d||"")} · ${esc(o.l)}</div><div class="bad">${money(o.a)}</div></div>`).join("")||`<div class="empty">${t("none")}</div>`}</div></div>`}
+  const secs=[["ov",t("secOverview")],["due",t("secDue")],["tx",t("secTx")],["daily",t("daily")]];
+  const sec=secs.some(x=>x[0]===ui.accSec)?ui.accSec:"ov";
+  return seg("accSec",secs,sec)+(sec==="due"?"":periodBar())+({ov:accOverview,due:accDue,tx:accTx,daily:accDaily})[sec]()}
 /* ---------- EXPENSES ---------- */
 const EXPCATS=["electricity","rent","tax","other"];
 const expLabel=x=>x.cat==="other"?(x.catName||t("exp_other")):t("exp_"+(x.cat||"other"));
@@ -911,7 +921,7 @@ document.addEventListener("click",e=>{
   switch(d.act){
     case"newJob":jobForm();break;case"newCust":custForm();break;case"viewJob":viewJob(d.id);break;case"viewCust":viewCust(d.id);break;
     case"jf":ui.jobFilter=d.id;render();break;case"newWorker":workerForm();break;case"viewWorker":viewWorker(d.id);break;
-    case"attPrev":ui.attWeek=addDays(ui.attWeek,-7);render();break;case"attNext":ui.attWeek=addDays(ui.attWeek,7);render();break;case"attToday":ui.attWeek=weekStart(todayStr());render();break;
+    case"seg":ui[d.k]=d.v;render();window.scrollTo(0,0);break;case"attPrev":ui.attWeek=addDays(ui.attWeek,-7);render();break;case"attNext":ui.attWeek=addDays(ui.attWeek,7);render();break;case"attToday":ui.attWeek=weekStart(todayStr());render();break;
     case"salPrev":ui.salWeek=addDays(ui.salWeek,-7);render();break;case"salNext":ui.salWeek=addDays(ui.salWeek,7);render();break;case"salToday":ui.salWeek=weekStart(todayStr());render();break;
     case"repPrev":ui.repWeek=addDays(ui.repWeek,-7);render();break;case"repNext":ui.repWeek=addDays(ui.repWeek,7);render();break;
     case"rmWeek":ui.repMode="week";render();break;case"rmMonth":ui.repMode="month";render();break;

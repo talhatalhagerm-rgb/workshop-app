@@ -651,9 +651,11 @@ function viewJob(id){
   <div class="row" style="margin-top:10px"><button class="b" id="pr">🖨 ${t("printBill")}</button><button class="b g" id="snd">📤 واٹس ایپ پر بل بھیجیں (تصویر)</button><button class="b s" id="cp">${t("copyBill")}</button></div>
   <div class="row" style="margin-top:8px"><button class="b s" id="pay">${t("receivePay")}</button><button class="b s" id="ed">${t("edit")}</button><button class="b d" id="dj">${t("del")}</button><button class="b s" data-close>${t("close")}</button></div>`,m=>{
     if(!j.inv){m.querySelector("#qs").onchange=async e=>{await put("jobs",{...j,status:e.target.value});toast(t("saved"))};
-    {const btn=m.querySelector("#snd"),old=btn.textContent;let blob=null;btn.disabled=true;btn.textContent="… تصویر تیار ہو رہی ہے";
-      billBlob(j).then(b=>{blob=b;btn.disabled=false;btn.textContent=old}).catch(()=>{btn.disabled=false;btn.textContent=old});
-      btn.onclick=async()=>{btn.disabled=true;try{await sendBill(j,blob)}catch(err){toast("تصویر نہیں بن سکی، پرنٹ استعمال کریں")}btn.disabled=false}}
+    {const btn=m.querySelector("#snd"),old=btn.textContent;let blob=null,pend=null;
+      const fail=err=>{const msg=(err&&(err.name+": "+err.message))||"error";btn.textContent="⚠ "+msg;toast("خرابی: "+msg);setTimeout(()=>{btn.textContent=old},6000)};
+      pend=withTO(billBlob(j),20000).then(b=>{blob=b}).catch(e=>{pend=null;blob=null;m.__bErr=e});
+      btn.onclick=async()=>{btn.disabled=true;try{if(!blob){btn.textContent="… تصویر تیار ہو رہی ہے";if(pend)await pend;if(!blob){blob=await withTO(billBlob(j),20000)}btn.textContent=old}
+          await sendBill(j,blob)}catch(err){fail(err)}btn.disabled=false}}
     m.querySelector("#qdm").onchange=e=>{m.querySelector("#qdcw").style.display=e.target.value==="we"?"":"none"};
     m.querySelector("#qds").onclick=()=>{const mode=m.querySelector("#qdm").value;const cost=mode==="we"?m.querySelector("#qdc").value:"";
       const go=async()=>{await put("jobs",{...j,delMode:mode,delCost:cost});toast(t("saved"));closeModal(m);viewJob(id)};
@@ -711,7 +713,7 @@ async function htmlPdf(html,title){
     return doc.output("arraybuffer")
   }finally{w.remove()}}
 async function billBlob(j){
-  await loadJs("vendor/html2canvas.min.js");try{await document.fonts.ready}catch(e){}
+  await loadJs("vendor/html2canvas.min.js");try{await withTO(document.fonts.ready,2500)}catch(e){}
   const w=document.createElement("div");w.className="bill";w.setAttribute("dir","rtl");w.style.cssText="position:fixed;left:-10000px;top:0;width:760px;border:0;border-radius:0;padding:18px;box-sizing:border-box;background:#fff";w.innerHTML=billHtml(j);document.body.appendChild(w);
   try{const cv=await html2canvas(w,{scale:2,backgroundColor:"#fff",useCORS:true,logging:false});return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("png")),"image/png"))}finally{w.remove()}}
 async function sendBill(j,blob){

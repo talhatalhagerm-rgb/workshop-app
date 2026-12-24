@@ -651,7 +651,9 @@ function viewJob(id){
   <div class="row" style="margin-top:10px"><button class="b" id="pr">🖨 ${t("printBill")}</button><button class="b g" id="snd">📤 واٹس ایپ پر بل بھیجیں (تصویر)</button><button class="b s" id="cp">${t("copyBill")}</button></div>
   <div class="row" style="margin-top:8px"><button class="b s" id="pay">${t("receivePay")}</button><button class="b s" id="ed">${t("edit")}</button><button class="b d" id="dj">${t("del")}</button><button class="b s" data-close>${t("close")}</button></div>`,m=>{
     if(!j.inv){m.querySelector("#qs").onchange=async e=>{await put("jobs",{...j,status:e.target.value});toast(t("saved"))};
-    m.querySelector("#snd").onclick=async e=>{const btn=e.currentTarget,old=btn.textContent;btn.disabled=true;btn.textContent="…";try{await sendBill(j)}catch(err){toast("تصویر نہیں بن سکی، پرنٹ استعمال کریں")}btn.disabled=false;btn.textContent=old};
+    {const btn=m.querySelector("#snd"),old=btn.textContent;let blob=null;btn.disabled=true;btn.textContent="… تصویر تیار ہو رہی ہے";
+      billBlob(j).then(b=>{blob=b;btn.disabled=false;btn.textContent=old}).catch(()=>{btn.disabled=false;btn.textContent=old});
+      btn.onclick=async()=>{btn.disabled=true;try{await sendBill(j,blob)}catch(err){toast("تصویر نہیں بن سکی، پرنٹ استعمال کریں")}btn.disabled=false}}
     m.querySelector("#qdm").onchange=e=>{m.querySelector("#qdcw").style.display=e.target.value==="we"?"":"none"};
     m.querySelector("#qds").onclick=()=>{const mode=m.querySelector("#qdm").value;const cost=mode==="we"?m.querySelector("#qdc").value:"";
       const go=async()=>{await put("jobs",{...j,delMode:mode,delCost:cost});toast(t("saved"));closeModal(m);viewJob(id)};
@@ -712,15 +714,15 @@ async function billBlob(j){
   await loadJs("vendor/html2canvas.min.js");try{await document.fonts.ready}catch(e){}
   const w=document.createElement("div");w.className="bill";w.setAttribute("dir","rtl");w.style.cssText="position:fixed;left:-10000px;top:0;width:760px;border:0;border-radius:0;padding:18px;box-sizing:border-box;background:#fff";w.innerHTML=billHtml(j);document.body.appendChild(w);
   try{const cv=await html2canvas(w,{scale:2,backgroundColor:"#fff",useCORS:true,logging:false});return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("png")),"image/png"))}finally{w.remove()}}
-async function sendBill(j){
-  const blob=await billBlob(j),name=billName(j)+".png",c=cust(j.customerId)||{};
+async function sendBill(j,blob){
+  blob=blob||await billBlob(j);const name=billName(j)+".png",c=cust(j.customerId)||{};
   const msg="السلام علیکم "+(c.name||"")+" صاحب، آپ کا بل "+(j.billNo||"")+" پیشِ خدمت ہے۔ شکریہ — "+(S.shopName||"Al-Madina Electroplating");
   if(isNative()){const P=window.Capacitor.Plugins;const u=new Uint8Array(await blob.arrayBuffer());let b="";for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));const r=await P.Filesystem.writeFile({path:name,data:btoa(b),directory:"CACHE"});await P.Share.share({title:name,text:msg,url:r.uri,dialogTitle:name});return}
   const f=new File([blob],name,{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:msg,title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:msg,title:name});return}catch(e){if(e&&e.name==="AbortError")return;toast("شیئر نہیں ہو سکا ("+((e&&e.name)||"error")+") — تصویر محفوظ کر رہا ہوں")}}
   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   let p=String(c.phone||"").replace(/\D/g,"");if(p.startsWith("0"))p="92"+p.slice(1);
-  window.open("https://wa.me/"+p,"_blank");toast("تصویر محفوظ ہو گئی، واٹس ایپ میں اٹیچ کر کے بھیجیں")}
+  setTimeout(()=>{toast("تصویر محفوظ ہو گئی، واٹس ایپ میں اٹیچ کر کے بھیجیں");window.open("https://wa.me/"+p,"_blank")},300)}
 const billPdf=j=>htmlPdf(billHtml(j),billName(j));
 function stmtName(c,from,to){const n=(c.name||"customer").replace(/[^\w\u0600-\u06FF .-]/g,"").replace(/\s+/g," ").trim()||"customer";return n+" statement "+(from||"all")+(to?" to "+to:" "+todayStr())}
 function stmtHtml(c,from,to){

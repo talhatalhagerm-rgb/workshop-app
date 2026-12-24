@@ -512,7 +512,7 @@ function gSearch(){
   const box=`<div class="sbox">${ico("search")}<input data-keep="1" data-q="1" placeholder="${t("gsearch")}" value="${esc(ui.q)}"></div>`;
   if(!q)return box+homeMain();
   const cs=D.customers.filter(c=>[c.name,c.phone,c.address].some(x=>String(x||"").toLowerCase().includes(q))).slice(0,30);
-  const js=[...D.jobs].filter(j=>[j.billNo,custName(j.customerId),j.note,...(j.items||[]).map(i=>(i.desc||"")+" "+(i.kind?kindLabel(i.kind,i):""))].some(x=>String(x||"").toLowerCase().includes(q))).sort((a,b)=>(b.received||"").localeCompare(a.received||"")).slice(0,40);
+  const js=D.jobs.filter(j=>!j.inv).filter(j=>[j.billNo,custName(j.customerId),j.note,...(j.items||[]).map(i=>(i.desc||"")+" "+(i.kind?kindLabel(i.kind,i):""))].some(x=>String(x||"").toLowerCase().includes(q))).sort((a,b)=>(b.received||"").localeCompare(a.received||"")).slice(0,40);
   return box+`<div class="card"><h3>${t("customers")}</h3>${cs.map(c=>{const b=custBal(c.id);return `<div class="item"><div><b>${esc(c.name)}</b><br><span class="mute"><span class="num">${esc(c.phone||"")}</span></span></div><div style="text-align:end"><span class="${b>0?"bad":"ok"}">${t("balance")}: ${money(b)}</span><br><button class="b s sm" data-act="viewCust" data-id="${c.id}">${t("ledger")}</button></div></div>`}).join("")||`<div class="empty">${t("none")}</div>`}</div>
   <div class="card"><h3>${t("jobs")}</h3>${js.map(jobRow).join("")||`<div class="empty">${t("none")}</div>`}</div>`}
 function homeMain(){
@@ -521,7 +521,7 @@ function homeMain(){
   const due=D.customers.reduce((a,c)=>a+Math.max(0,custBal(c.id)),0);
   const mb=D.jobs.filter(j=>(j.received||"").slice(0,7)===monthStr()).reduce((a,j)=>a+jobNet(j),0);
   const lateList=D.jobs.filter(isLate).sort((a,b)=>a.due.localeCompare(b.due));
-  const recent=[...D.jobs].sort((a,b)=>(b.received||"").localeCompare(a.received||"")).slice(0,6);
+  const recent=D.jobs.filter(j=>!j.inv).sort((a,b)=>(b.received||"").localeCompare(a.received||"")).slice(0,6);
   const rows=[];for(let i=13;i>=0;i--){const d=addDays(td,-i);rows.push({d,a:D.jobs.filter(j=>j.received===d).reduce((x,j)=>x+jobNet(j),0),b:D.payments.filter(p=>p.date===d).reduce((x,p)=>x+num(p.amount),0)})}
   const sc=k=>D.jobs.filter(j=>(j.status||"received")===k).length;
   const parts=[["received","#7c5cc4"],["progress","#3f8ae0"],["ready","#d9a441"]].map(([k,c])=>({l:stLabel(k),v:sc(k),c}));
@@ -542,12 +542,7 @@ function jobRow(j){
   return `<div class="item"><div><b>${esc(custName(j.customerId))}</b> ${j.inv?`<span class="tag">${t("invoices").replace(/s$/,"")}</span>`:`<span class="tag ${j.status==="delivered"?"ok":j.status==="ready"?"warn":""}">${stLabel(j.status||"received")}</span>`}${isLate(j)?` <span class="tag bad">${t("late")}: <span class="num">${daysLate(j)}</span> ${t("daysLate")}</span>`:""}<br><span class="mute">${j.billNo?`<span class="num" dir="ltr">${esc(j.billNo)}</span> · `:""}${esc(j.received||"")}${j.due?" → "+esc(j.due):""} · ${esc((j.items||[]).map(i=>i.desc).filter(Boolean).join("، ").slice(0,60))}</span></div>
   <div style="text-align:end">${money(jobNet(j))}<br><span class="${bal>0?"bad":"ok"}">${t("balance")}: ${money(bal)}</span><br><button class="b s sm" data-act="viewJob" data-id="${j.id}">${t("view")}</button></div></div>`}
 /* ---------- INVOICES ---------- */
-function invRow(i){return `<div class="invrow itemrow" style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;padding:8px;margin:6px 0;border:1px solid var(--line,#ddd);border-radius:10px">
-  <div style="flex:3 1 180px"><label>${t("desc")}</label><input class="v-desc" value="${esc(i.desc||"")}"></div>
-  <div style="flex:1 1 70px"><label>${t("qty")}</label><input class="v-qty" type="number" step="any" inputmode="decimal" value="${esc(i.qty||1)}"></div>
-  <div style="flex:1 1 100px"><label>${t("unitPrice")}</label><input class="v-price" type="number" step="any" inputmode="decimal" value="${esc(((i.svcs||[])[0]||{}).rate||"")}"></div>
-  <div style="flex:1 1 90px"><b class="v-amt">0</b></div><button class="b d sm fit v-del" type="button">✕</button></div>`}
-function readInv(m){return [...m.querySelectorAll(".invrow")].map(r=>({desc:r.querySelector(".v-desc").value.trim(),qty:r.querySelector(".v-qty").value||"1",svcs:[{id:"",name:"",rate:r.querySelector(".v-price").value}]}))}
+const readInv=m=>readItems(m);
 function invoices(){
   let list=D.jobs.filter(j=>j.inv).sort((a,b)=>(b.received||"").localeCompare(a.received||"")||String(b.billNo||"").localeCompare(String(a.billNo||"")));
   if(ui.q){const q=ui.q.toLowerCase();list=list.filter(j=>custName(j.customerId).toLowerCase().includes(q)||String(j.billNo||"").toLowerCase().includes(q)||(j.items||[]).some(i=>(i.desc||"").toLowerCase().includes(q)))}
@@ -561,21 +556,21 @@ function invoiceForm(j){
   modal(`<h3>${isNew?t("newInvoice"):t("invEdit")}</h3>
   <label>${t("customer")}</label><div class="row"><select id="vc">${opts(j.customerId)}</select><button class="b s sm fit" id="vnc" type="button">${t("newCustomer")}</button></div>
   <div class="row"><div><label>${t("date")}</label><input id="vr" type="date" value="${esc(j.received)}"></div><div><label>${t("due")}</label><input id="vd" type="date" value="${esc(j.due||"")}"></div></div>
-  <h3 style="margin-top:14px">${t("items")}</h3><div id="vits">${j.items.map(invRow).join("")}</div>
+  <h3 style="margin-top:14px">${t("items")}</h3><div id="vits">${j.items.map(itemRowHtml).join("")}</div>
   <button class="b s sm" id="vadd" type="button">${t("addItem")}</button>
   <div class="row" style="margin-top:10px"><div><label>${t("discount")}</label><input id="vdisc" type="number" inputmode="decimal" value="${esc(j.discount||"")}"></div>
   ${isNew?`<div><label>${t("paidNow")}</label><input id="vadv" type="number" inputmode="decimal" value="${esc(j._adv||"")}"></div><div><label>${t("method")}</label><select id="vm"><option value="cash">${t("cash")}</option><option value="bank" ${j._m==="bank"?"selected":""}>${t("bank")}</option></select></div>`:""}</div>
   <label>${t("note")}</label><input id="vn" value="${esc(j.note||"")}">
   <p><b>${t("total")}: <span id="vt">0</span></b></p>
   <div class="row"><button class="b" id="vsave">${t("save")}</button><button class="b s" data-close>${t("cancel")}</button></div>`,m=>{
-    const recalc=()=>{let tot=0;m.querySelectorAll(".invrow").forEach((r,k)=>{const it=readInv(m)[k];const a=itemAmt(it);tot+=a;r.querySelector(".v-amt").textContent=fmt(a)});m.querySelector("#vt").textContent=fmt(Math.max(0,tot-num(m.querySelector("#vdisc").value)))};
-    m.addEventListener("input",recalc);
-    m.addEventListener("click",e=>{if(e.target.matches(".v-del")){if(m.querySelectorAll(".invrow").length>1){e.target.closest(".invrow").remove();recalc()}}});
-    m.querySelector("#vadd").onclick=()=>{m.querySelector("#vits").insertAdjacentHTML("beforeend",invRow({qty:1}));recalc()};
+    const recalc=()=>{let tot=0;m.querySelectorAll(".itemrow").forEach(r=>{const a=itemAmt(rowItem(r));tot+=a;r.querySelector(".i-amt").textContent=fmt(a)});m.querySelector("#vt").textContent=fmt(Math.max(0,tot-num(m.querySelector("#vdisc").value)))};
+    m.addEventListener("input",e=>{prefillRate(e.target);recalc()});
+    m.addEventListener("click",e=>{if(e.target.matches(".i-del")){e.target.closest(".itemrow").remove();recalc()}});
+    m.querySelector("#vadd").onclick=()=>{m.querySelector("#vits").insertAdjacentHTML("beforeend",itemRowHtml({qty:1}));recalc()};
     m.querySelector("#vnc").onclick=()=>custForm(null,id=>{const sel=m.querySelector("#vc");sel.innerHTML=opts(id);sel.value=id});
     m.querySelector("#vsave").onclick=async()=>{
       const customerId=m.querySelector("#vc").value;if(!customerId){toast(t("noCustomer"));return}
-      const items=readInv(m).filter(i=>i.desc||num(i.svcs[0].rate));if(!items.length){toast(t("noItems"));return}
+      const items=readInv(m).filter(i=>i.desc||i.svcs.length||i.kind);if(!items.length){toast(t("noItems"));return}
       const rec={...(isNew?{billNo:nextBillNo()}:j),inv:true,status:"delivered",customerId,received:m.querySelector("#vr").value,due:m.querySelector("#vd").value,items,discount:m.querySelector("#vdisc").value,delMode:"",delCost:"",note:m.querySelector("#vn").value};
       const adv=isNew?num(m.querySelector("#vadv").value):0,pm=isNew?m.querySelector("#vm").value:"cash";
       const id=await put("jobs",rec);if(adv>0)await put("payments",{customerId,jobId:id,amount:adv,method:pm,date:rec.received,note:"advance"});
@@ -585,7 +580,7 @@ function invoiceForm(j){
 }
 /* ---------- JOBS ---------- */
 function jobs(){
-  let list=D.jobs.filter(j=>!j.inv).sort((a,b)=>(b.received||"").localeCompare(a.received||""));
+  let list=[...D.jobs].sort((a,b)=>(b.received||"").localeCompare(a.received||""));
   const f=ui.jobFilter;if(f==="open")list=list.filter(j=>j.status!=="delivered");else if(f==="late")list=list.filter(isLate).sort((a,b)=>a.due.localeCompare(b.due));else if(f!=="all")list=list.filter(j=>j.status===f);
   if(ui.q){const q=ui.q.toLowerCase();list=list.filter(j=>custName(j.customerId).toLowerCase().includes(q)||String(j.billNo||"").toLowerCase().includes(q)||String(((cust(j.customerId)||{}).phone)||"").includes(q)||(j.items||[]).some(i=>(i.desc||"").toLowerCase().includes(q)))}
   const nLate=D.jobs.filter(isLate).length;const fs=[["open",t("openJobs")],["late",t("late")+(nLate?" ("+nLate+")":"")],["received",t("st_received")],["progress",t("st_progress")],["ready",t("st_ready")],["delivered",t("st_delivered")],["all",t("all")]];
@@ -671,8 +666,8 @@ function custBalExcl(j){return custBal(j.customerId)-(jobNet(j)-jobPaid(j))}
 function billHtml(j){
   const c=cust(j.customerId)||{};const net=jobNet(j),paid=jobPaid(j),prev=custBalExcl(j),due=net-paid;
   const G="#b8893b",P="#3b2563",M="#7a6a52",L="#d8bd8a";
-  const rows=(j.items||[]).map((i,n)=>{const area=num(i.l)&&num(i.w)?num(i.l)*num(i.w):0;const sl=svcList(i);const kl=i.kind?kindLabel(i.kind,i):"";const nm=i.desc||kl||"";const sub=[i.desc&&kl?kl:"",j.inv?"":sl.map(x=>(x.name||"")+" "+fmt(x.rate)).join(" + ")].filter(Boolean).join(" · ");
-    return `<tr style="border-bottom:1px dashed ${L}"><td style="padding:10px 6px"><b><bdi>${esc(nm).replace(/-/g,"\u2011")}</bdi></b>${sub?`<div style="font-size:12px;color:${M}">${esc(sub)}</div>`:""}</td>${j.inv?"":`<td style="padding:10px 6px;text-align:center">${area?`<span class="num">${esc(i.l)}×${esc(i.w)}</span> = ${fmt(area)}`:t("piece")}</td>`}<td style="padding:10px 6px;text-align:center">${esc(i.qty||1)}</td><td style="padding:10px 6px;text-align:center">${fmt(itemRate(i))}</td><td style="padding:10px 6px;text-align:end;font-weight:700">${fmt(itemAmt(i))}</td></tr>`}).join("");
+  const rows=(j.items||[]).map((i,n)=>{const area=num(i.l)&&num(i.w)?num(i.l)*num(i.w):0;const sl=svcList(i);const kl=i.kind?kindLabel(i.kind,i):"";const nm=i.desc||kl||"";const sub=[i.desc&&kl?kl:"",sl.map(x=>(x.name||"")+" "+fmt(x.rate)).join(" + ")].filter(Boolean).join(" · ");
+    return `<tr style="border-bottom:1px dashed ${L}"><td style="padding:10px 6px"><b><bdi>${esc(nm).replace(/-/g,"\u2011")}</bdi></b>${sub?`<div style="font-size:12px;color:${M}">${esc(sub)}</div>`:""}</td><td style="padding:10px 6px;text-align:center">${area?`<span class="num">${esc(i.l)}×${esc(i.w)}</span> = ${fmt(area)}`:t("piece")}</td><td style="padding:10px 6px;text-align:center">${esc(i.qty||1)}</td><td style="padding:10px 6px;text-align:center">${fmt(itemRate(i))}</td><td style="padding:10px 6px;text-align:end;font-weight:700">${fmt(itemAmt(i))}</td></tr>`}).join("");
   const ph=[S.shopPhone,S.shopPhone2].filter(Boolean);
   const tr=(a,b,x)=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:4px 0;${x||""}"><span>${a}</span><b>${b}</b></div>`;
   return `<div style="border:2px solid ${G};border-radius:14px;padding:5px;background:#fbf8f2;color:#2a2230"><div style="border:1px solid ${L};border-radius:10px;padding:18px 16px 14px;position:relative;overflow:hidden">
@@ -682,7 +677,7 @@ function billHtml(j){
   <div style="display:flex;align-items:center;gap:10px;margin:10px 0"><div style="flex:1;border-top:1px solid ${L}"></div><div style="font-weight:700;font-size:14px;letter-spacing:5px;color:${G}">INVOICE</div><div style="flex:1;border-top:1px solid ${L}"></div></div>
   <div style="display:flex;justify-content:space-between;gap:12px"><div><div style="font-size:12px;color:${M}">${t("billTo")}</div><div style="font-weight:700;font-size:19px;color:${P}">${esc(c.name||"")}</div><div dir="ltr" class="num" style="font-size:13px">${esc(c.phone||"")}</div></div>
   <div style="font-size:13px;line-height:1.8;text-align:end">${j.billNo?`<div><span style="color:${M}">${t("billNo")}:</span> <b dir="ltr" style="white-space:nowrap;display:inline-block">${esc(j.billNo)}</b></div>`:""}<div><span style="color:${M}">${t("date")}:</span> <b dir="ltr" style="white-space:nowrap;display:inline-block">${esc(j.received||"")}</b></div>${j.due?`<div><span style="color:${M}">${t("due")}:</span> <b dir="ltr" style="white-space:nowrap;display:inline-block">${esc(j.due)}</b></div>`:""}</div></div>
-  <div class="tw"><table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px"><tr style="border-top:2px solid ${G};border-bottom:2px solid ${G};color:${P}"><th style="padding:8px 6px;text-align:start">${j.inv?(lang==="ur"?"تفصیل":"Description"):t("desc")}</th>${j.inv?"":`<th style="padding:8px 6px;text-align:center">${t("sqin")}</th>`}<th style="padding:8px 6px;text-align:center">${t("qty")}</th><th style="padding:8px 6px;text-align:center">${j.inv?t("unitPrice"):t("rate")}</th><th style="padding:8px 6px;text-align:end">${t("amount")}</th></tr>${rows}<tr style="border-top:2px solid ${G}"><td colspan="${j.inv?4:5}" style="padding:0"></td></tr></table></div>
+  <div class="tw"><table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:13.5px"><tr style="border-top:2px solid ${G};border-bottom:2px solid ${G};color:${P}"><th style="padding:8px 6px;text-align:start">${t("desc")}</th><th style="padding:8px 6px;text-align:center">${t("sqin")}</th><th style="padding:8px 6px;text-align:center">${t("qty")}</th><th style="padding:8px 6px;text-align:center">${t("rate")}</th><th style="padding:8px 6px;text-align:end">${t("amount")}</th></tr>${rows}<tr style="border-top:2px solid ${G}"><td colspan="5" style="padding:0"></td></tr></table></div>
   <div style="margin:12px 0 0;margin-inline-start:auto;max-width:300px;font-size:14px">
   ${tr(t("totalAmt"),fmt(itemsTotal(j)))}
   ${num(j.discount)?tr(t("discount"),"- "+fmt(j.discount)):""}

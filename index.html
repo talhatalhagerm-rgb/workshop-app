@@ -648,10 +648,10 @@ function viewJob(id){
   <div class="row"><div><select id="qdm"><option value="" ${!j.delMode?"selected":""}>${t("del_none")}</option><option value="cust" ${j.delMode==="cust"?"selected":""}>${t("del_cust")}</option><option value="we" ${j.delMode==="we"?"selected":""}>${t("del_we")}</option></select></div>
   <div id="qdcw" style="${j.delMode==="we"?"":"display:none"}"><input id="qdc" type="number" inputmode="decimal" placeholder="${t("delCost")}" value="${esc(j.delCost||"")}"></div>
   <button class="b s sm fit" id="qds">${t("updateDel")}</button></div>${j.status==="delivered"?`<p class="mute" style="font-size:12px;margin:4px 0 0">${t("delLocked")}</p>`:""}</div>`}
-  <div class="row" style="margin-top:10px"><button class="b" id="pr">🖨 ${t("printBill")}</button><button class="b s" id="dl">${t("downloadBill")}</button><a class="b g" id="wa" target="_blank" rel="noopener" href="${waLink(j)}">${t("whatsapp")}</a><button class="b s" id="cp">${t("copyBill")}</button></div>
+  <div class="row" style="margin-top:10px"><button class="b" id="pr">🖨 ${t("printBill")}</button><button class="b g" id="snd">📤 واٹس ایپ پر بل بھیجیں (تصویر)</button><button class="b s" id="cp">${t("copyBill")}</button></div>
   <div class="row" style="margin-top:8px"><button class="b s" id="pay">${t("receivePay")}</button><button class="b s" id="ed">${t("edit")}</button><button class="b d" id="dj">${t("del")}</button><button class="b s" data-close>${t("close")}</button></div>`,m=>{
     if(!j.inv){m.querySelector("#qs").onchange=async e=>{await put("jobs",{...j,status:e.target.value});toast(t("saved"))};
-    m.querySelector("#dl").onclick=async e=>{const btn=e.currentTarget;if(!dl){toast("—");return}const old=btn.textContent;btn.disabled=true;btn.textContent="…";try{const buf=await billPdf(j);await dl.save({filename:billName(j)+".pdf",data:buf,pdf:true})}catch(err){toast(lang==="ur"?"پی ڈی ایف نہیں بن سکی، پرنٹ استعمال کریں":"Could not make the PDF, use Print");try{await dl.save({filename:billName(j)+".html",data:billFile(j)})}catch(e2){}}btn.disabled=false;btn.textContent=old};
+    m.querySelector("#snd").onclick=async e=>{const btn=e.currentTarget,old=btn.textContent;btn.disabled=true;btn.textContent="…";try{await sendBill(j)}catch(err){toast("تصویر نہیں بن سکی، پرنٹ استعمال کریں")}btn.disabled=false;btn.textContent=old};
     m.querySelector("#qdm").onchange=e=>{m.querySelector("#qdcw").style.display=e.target.value==="we"?"":"none"};
     m.querySelector("#qds").onclick=()=>{const mode=m.querySelector("#qdm").value;const cost=mode==="we"?m.querySelector("#qdc").value:"";
       const go=async()=>{await put("jobs",{...j,delMode:mode,delCost:cost});toast(t("saved"));closeModal(m);viewJob(id)};
@@ -663,7 +663,8 @@ function viewJob(id){
     m.querySelector("#dj").onclick=()=>{delRec("jobs",id,()=>closeModal(m))}})
 }
 function custBalExcl(j){return custBal(j.customerId)-(jobNet(j)-jobPaid(j))}
-function billHtml(j){
+const billHtml=j=>{const o=lang;lang="ur";try{return billHtmlX(j)}finally{lang=o}};
+function billHtmlX(j){
   const c=cust(j.customerId)||{};const net=jobNet(j),paid=jobPaid(j),prev=custBalExcl(j),due=net-paid;
   const G="#b8893b",P="#3b2563",M="#7a6a52",L="#d8bd8a";
   const rows=(j.items||[]).map((i,n)=>{const area=num(i.l)&&num(i.w)?num(i.l)*num(i.w):0;const sl=svcList(i);const kl=i.kind?kindLabel(i.kind,i):"";const nm=i.desc||kl||"";const sub=[i.desc&&kl?kl:"",sl.map(x=>(x.name||"")+" "+fmt(x.rate)).join(" + ")].filter(Boolean).join(" · ");
@@ -687,6 +688,7 @@ function billHtml(j){
   ${tr(t("balance"),fmt(due))}
   ${prev?tr(t("prevBal"),fmt(prev)):""}
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:11px 14px;background:${P};color:#f6e3b4;border-radius:9px"><b style="font-size:15px">${t("grand")}</b><b style="font-size:21px">${fmt(due+prev)}</b></div></div>
+  ${(due+prev)>0?`<div style="margin-top:14px;border:1px solid ${G};border-radius:9px;padding:10px 12px;font-size:13.5px;line-height:2;background:#fff8e6"><b style="color:${P}">ادائیگی کی درخواست</b><div>محترم ${esc(c.name||"")} صاحب، آپ کے ذمے <b>${fmt(due+prev)}</b> روپے واجب الادا ہیں۔ براہِ کرم جلد از جلد ادائیگی فرما کر شکریے کا موقع دیں۔</div></div>`:""}
   ${(S.jcNo||S.epNo||S.bankNo)?`<div style="margin-top:14px;border:1px dashed ${L};border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.9"><b style="color:${P}">${t("payHow")}</b>${S.jcNo?`<div>${t("jcNo")}: <b dir="ltr" class="num" style="display:inline-block">${esc(S.jcNo)}</b></div>`:""}${S.epNo?`<div>${t("epNo")}: <b dir="ltr" class="num" style="display:inline-block">${esc(S.epNo)}</b></div>`:""}${S.bankNo?`<div>${t("bankNo").split(" (")[0].split(" (")[0]}: <b><bdi>${esc(S.bankNo)}</bdi></b></div>`:""}</div>`:""}
   ${j.note?`<p style="font-size:13px;color:${M}">${esc(j.note)}</p>`:""}
   <div style="text-align:center;margin-top:16px;font-size:14.5px;color:${G};font-weight:700">${t("thanks")}</div></div></div>`}
@@ -706,6 +708,19 @@ async function htmlPdf(html,title){
     doc.setProperties({title});
     return doc.output("arraybuffer")
   }finally{w.remove()}}
+async function billBlob(j){
+  await loadJs("vendor/html2canvas.min.js");try{await document.fonts.ready}catch(e){}
+  const w=document.createElement("div");w.className="bill";w.setAttribute("dir","rtl");w.style.cssText="position:fixed;left:-10000px;top:0;width:760px;border:0;border-radius:0;padding:18px;box-sizing:border-box;background:#fff";w.innerHTML=billHtml(j);document.body.appendChild(w);
+  try{const cv=await html2canvas(w,{scale:2,backgroundColor:"#fff",useCORS:true,logging:false});return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("png")),"image/png"))}finally{w.remove()}}
+async function sendBill(j){
+  const blob=await billBlob(j),name=billName(j)+".png",c=cust(j.customerId)||{};
+  const msg="السلام علیکم "+(c.name||"")+" صاحب، آپ کا بل "+(j.billNo||"")+" پیشِ خدمت ہے۔ شکریہ — "+(S.shopName||"Al-Madina Electroplating");
+  if(isNative()){const P=window.Capacitor.Plugins;const u=new Uint8Array(await blob.arrayBuffer());let b="";for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));const r=await P.Filesystem.writeFile({path:name,data:btoa(b),directory:"CACHE"});await P.Share.share({title:name,text:msg,url:r.uri,dialogTitle:name});return}
+  const f=new File([blob],name,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:msg,title:name});return}catch(e){if(e&&e.name==="AbortError")return}}
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  let p=String(c.phone||"").replace(/\D/g,"");if(p.startsWith("0"))p="92"+p.slice(1);
+  window.open("https://wa.me/"+p,"_blank");toast("تصویر محفوظ ہو گئی، واٹس ایپ میں اٹیچ کر کے بھیجیں")}
 const billPdf=j=>htmlPdf(billHtml(j),billName(j));
 function stmtName(c,from,to){const n=(c.name||"customer").replace(/[^\w\u0600-\u06FF .-]/g,"").replace(/\s+/g," ").trim()||"customer";return n+" statement "+(from||"all")+(to?" to "+to:" "+todayStr())}
 function stmtHtml(c,from,to){
@@ -735,7 +750,7 @@ function stmtForm(c){
     m.querySelector("#sg").onclick=async e=>{const btn=e.currentTarget,old=btn.textContent;const f=m.querySelector("#sf").value,to=m.querySelector("#st").value;btn.disabled=true;btn.textContent="…";
       try{const buf=await htmlPdf(stmtHtml(c,f,to),stmtName(c,f,to));await dl.save({filename:stmtName(c,f,to)+".pdf",data:buf,pdf:true})}catch(err){toast(lang==="ur"?"پی ڈی ایف نہیں بن سکی":"Could not make the PDF")}btn.disabled=false;btn.textContent=old}})}
 function billName(j){const c=D.customers.find(x=>x.id===j.customerId)||{};const n=(c.name||"customer").replace(/[^\w\u0600-\u06FF .-]/g,"").replace(/\s+/g," ").trim()||"customer";const d=(j.received||todayStr()).slice(0,10);return n+" "+d+(j.billNo?" "+j.billNo:"")}
-function billFile(j,auto){return `<!DOCTYPE html><html lang="${lang}" dir="${lang==="ur"?"rtl":"ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(billName(j))}</title><style>body{font-family:"Noto Naskh Arabic",Arial,sans-serif;max-width:760px;margin:16px auto;padding:0 12px;color:#111;background:#fff}table{width:100%;border-collapse:collapse}th,td{text-align:start}@page{size:A4;margin:10mm}@media print{button{display:none}body{margin:0;max-width:none}}</style></head><body><button onclick="print()">Print</button>${billHtml(j).replace(/class="row"[^>]*/,'class="row"')}</body></html>`.replace("</body>",auto?"<script>onload=function(){setTimeout(function(){print()},400)}<\/script></body>":"</body>")}
+function billFile(j,auto){return `<!DOCTYPE html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(billName(j))}</title><style>body{font-family:"Noto Naskh Arabic",Arial,sans-serif;max-width:760px;margin:16px auto;padding:0 12px;color:#111;background:#fff}table{width:100%;border-collapse:collapse}th,td{text-align:start}@page{size:A4;margin:10mm}@media print{button{display:none}body{margin:0;max-width:none}}</style></head><body><button onclick="print()">Print</button>${billHtml(j).replace(/class="row"[^>]*/,'class="row"')}</body></html>`.replace("</body>",auto?"<script>onload=function(){setTimeout(function(){print()},400)}<\/script></body>":"</body>")}
 function billText(j){
   const c=cust(j.customerId)||{};const net=jobNet(j),paid=jobPaid(j),prev=custBalExcl(j);
   const L=[`*${S.shopName||"Al-Madina Electroplating"}*`,`${t("customer")}: ${c.name||""}`,...(j.billNo?[`${t("billNo")}: ${j.billNo}`]:[]),`${t("date")}: ${j.received||""}`,""];
